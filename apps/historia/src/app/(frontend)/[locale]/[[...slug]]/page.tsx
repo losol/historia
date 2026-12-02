@@ -126,9 +126,10 @@ export async function generateMetadata({ params: paramsPromise }: Args): Promise
 
   const website = await getCurrentWebsite();
   // The home page is canonical at the locale root, wherever its breadcrumbs put it.
-  const path = page.id === homePageId || !fullPath ? `/${locale}` : `/${locale}${fullPath}`;
+  const home = page.id === homePageId || !fullPath;
+  const path = home ? `/${locale}` : `/${locale}${fullPath}`;
 
-  return generateMeta({ doc: page, website, path });
+  return generateMeta({ doc: page, website, path, home });
 }
 
 // Page component

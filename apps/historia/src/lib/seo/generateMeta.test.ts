@@ -24,7 +24,12 @@ const article = {
 
 describe('generateMeta', () => {
   it('shares an article on the first domain, with its picture, date, site and locale', async () => {
-    const meta = await generateMeta({ doc: article, website, path: '/no/c/artikler/en-sak--abc' });
+    const meta = await generateMeta({
+      doc: article,
+      website,
+      path: '/no/c/artikler/en-sak--abc',
+      type: 'article',
+    });
     expect(meta.alternates?.canonical).toBe('http://www.example.no/no/c/artikler/en-sak--abc');
     expect(meta.openGraph).toMatchObject({
       type: 'article',
@@ -45,13 +50,32 @@ describe('generateMeta', () => {
     expect(meta.title).toBe('En sak');
   });
 
-  it('shares a page without a date as a website, in English for /en', async () => {
-    const meta = await generateMeta({ doc: { title: 'About' }, website, path: '/en/about' });
+  it('shares a page as a website even when it has a date, in English for /en', async () => {
+    const meta = await generateMeta({
+      doc: { title: 'About', publishedAt: '2026-11-30T08:00:00.000Z' },
+      website,
+      path: '/en/about',
+    });
     expect(meta.openGraph).toMatchObject({
       type: 'website',
       locale: 'en_US',
       siteName: 'Eksempelsiden',
     });
+    expect(meta.openGraph).not.toHaveProperty('publishedTime');
+  });
+
+  it('titles the home page with the site name alone, unless it has an SEO title', async () => {
+    const home = await generateMeta({ doc: { title: 'Hjem' }, website, path: '/no', home: true });
+    expect(home.title).toEqual({ absolute: 'Eksempelsiden' });
+    expect(home.openGraph).toMatchObject({ title: 'Eksempelsiden' });
+
+    const own = await generateMeta({
+      doc: { title: 'Hjem', meta: { title: 'Velkommen' } },
+      website,
+      path: '/no',
+      home: true,
+    });
+    expect(own.title).toEqual({ absolute: 'Velkommen' });
   });
 
   it('does not repeat the site name when the page is titled as the site', async () => {

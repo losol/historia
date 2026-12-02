@@ -31,6 +31,9 @@ import {
   resolvePageCollection,
 } from '../pageCollections';
 
+/** The collections whose documents are shared as `article`, with their date. */
+const ARTICLE_COLLECTIONS = new Set<string>(['articles', 'notes']);
+
 const logger = Logger.create({
   namespace: 'historia:pages',
   context: { module: 'CollectionDocumentRoute' },
@@ -231,7 +234,10 @@ export async function generateMetadata({ params }: Args): Promise<Metadata> {
     slug: document.slug ?? parsed.slug,
   });
 
-  return generateMeta({ doc: document, website, path });
+  // Articles and notes are shared as articles, with their date; the other
+  // collections here (people, products, courses …) as plain pages.
+  const type = ARTICLE_COLLECTIONS.has(originalCollectionName) ? 'article' : 'website';
+  return generateMeta({ doc: document, website, path, type });
 }
 
 const queryDocumentByResourceId = cache(

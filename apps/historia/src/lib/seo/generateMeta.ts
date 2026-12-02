@@ -39,6 +39,19 @@ export interface GenerateMetaOptions {
    * Optional base URL for images (defaults to the website's first domain, then getServerSideURL())
    */
   baseUrl?: string;
+
+  /**
+   * `article` for an article or the like: the share gets `og:type` `article`, with
+   * the document's `publishedAt` as its date. Pages have a `publishedAt` too, so it
+   * is the caller who says what the document is. Default `website`.
+   */
+  type?: 'article' | 'website';
+
+  /**
+   * The site's home page: its title is the site's name alone, not "Page | Site",
+   * unless the page has an SEO title of its own.
+   */
+  home?: boolean;
 }
 
 /**
@@ -52,8 +65,8 @@ export interface GenerateMetaOptions {
  * Image URLs automatically use the optimal `socialShare` format (1200×630px) when available.
  *
  * Shares also carry the website's title as `og:site_name`, the locale from the
- * path as `og:locale`, and `og:type` `article` with its `publishedTime` for a
- * document that has `publishedAt`, `website` otherwise.
+ * path as `og:locale`, and `og:type`: `article` with its `publishedTime` when the
+ * caller passes `type: 'article'`, `website` otherwise.
  *
  * @param options - Configuration options
  * @returns Next.js Metadata object
@@ -72,7 +85,7 @@ export interface GenerateMetaOptions {
  * ```
  */
 export async function generateMeta(options: GenerateMetaOptions): Promise<Metadata> {
-  const { doc, website, path, baseUrl } = options;
+  const { doc, website, path, baseUrl, type = 'website', home = false } = options;
 
   // The site's first domain is its canonical one; https except in development.
   const domain = website?.domains?.[0];
@@ -92,6 +105,7 @@ export async function generateMeta(options: GenerateMetaOptions): Promise<Metada
   // Title fallback chain. Editors' text can end in a space; shares show it as is.
   const title =
     doc.meta?.title?.trim() ||
+    (home ? siteName : undefined) ||
     doc.title?.trim() ||
     (typeof website?.meta?.title === 'string' ? website.meta.title.trim() : null) ||
     siteName ||
@@ -119,13 +133,13 @@ export async function generateMeta(options: GenerateMetaOptions): Promise<Metada
   const canonical = path && siteUrl ? `${siteUrl}${path}` : undefined;
 
   return {
-    // A page titled as the site itself (the front page) is not "Name | Name".
-    title: title === siteName ? { absolute: title } : title,
+    // The home page, or a page titled as the site itself, is not "Name | Name".
+    title: home || title === siteName ? { absolute: title } : title,
     description,
     alternates: canonical ? { canonical } : undefined,
     openGraph: {
-      ...(doc.publishedAt
-        ? { type: 'article' as const, publishedTime: doc.publishedAt }
+      ...(type === 'article'
+        ? { type: 'article' as const, publishedTime: doc.publishedAt ?? undefined }
         : { type: 'website' as const }),
       siteName,
       locale: ogLocale,
