@@ -20,13 +20,27 @@ import '@eventuras/ratio-ui/themes/bureau-fonts.css';
 import '@eventuras/ratio-ui/themes/ink.css';
 import '@eventuras/ratio-ui/fonts.css';
 
-export const metadata: Metadata = {
-  title: {
-    template: '%s | Historia',
-    default: 'Historia',
-  },
-  description: 'Historia - Knowledge management and content platform',
-};
+/**
+ * The defaults every page builds on: its title is followed by the website's
+ * name in the browser tab ("Artikkel | Eksempelsiden"), not by "Historia",
+ * which is the software and not the site.
+ */
+export async function generateMetadata(): Promise<Metadata> {
+  const website = await getCurrentWebsite();
+  const siteName = website?.title?.trim() || 'Historia';
+  const description =
+    (typeof website?.meta?.description === 'string' && website.meta.description.trim()) ||
+    website?.summary?.trim() ||
+    undefined;
+
+  return {
+    title: {
+      template: `%s | ${siteName}`,
+      default: siteName,
+    },
+    description,
+  };
+}
 
 type RootLayoutProps = {
   children: React.ReactNode;
