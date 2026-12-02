@@ -10,6 +10,14 @@ import { getServerSideURL } from '@/utilities/getURL';
 import type { SEODocument } from './types';
 import { extractImage, getImageURL } from './utils';
 
+/** The Open Graph locale of a site locale: `no` is Norwegian Bokmål. */
+const OG_LOCALES: Record<string, string> = { no: 'nb_NO', nb: 'nb_NO', en: 'en_US' };
+
+/** The locale a path starts with (`/no/c/…` → `no`), or undefined. */
+function localeOf(path: string | undefined): string | undefined {
+  return path?.split('/')[1] || undefined;
+}
+
 export interface GenerateMetaOptions {
   /**
    * The document to generate metadata for
@@ -37,11 +45,15 @@ export interface GenerateMetaOptions {
  * Generates Next.js Metadata object from a Payload CMS document
  *
  * Implements smart fallback chain:
- * - **Title**: doc.meta.title → doc.title → website.meta.title → "Historia"
+ * - **Title**: doc.meta.title → doc.title → website.meta.title → website.title → "Historia"
  * - **Description**: doc.meta.description → doc.lead/excerpt → website.meta.description
  * - **Image**: doc.meta.image → doc.image/featuredImage → website.meta.image
  *
  * Image URLs automatically use the optimal `socialShare` format (1200×630px) when available.
+ *
+ * Shares also carry the website's title as `og:site_name`, the locale from the
+ * path as `og:locale`, and `og:type` `article` with its `publishedTime` for a
+ * document that has `publishedAt`, `website` otherwise.
  *
  * @param options - Configuration options
  * @returns Next.js Metadata object
@@ -73,20 +85,27 @@ export async function generateMeta(options: GenerateMetaOptions): Promise<Metada
   // Facebook and others could not fetch.
   const serverUrl = baseUrl || siteUrl || getServerSideURL();
 
-  // Title fallback chain
+  // The site's name: in shares as og:site_name, and after the page title in the
+  // browser tab (see the frontend layout).
+  const siteName = website?.title?.trim() || undefined;
+
+  // Title fallback chain. Editors' text can end in a space; shares show it as is.
   const title =
-    doc.meta?.title ||
-    doc.title ||
-    (typeof website?.meta?.title === 'string' ? website.meta.title : null) ||
+    doc.meta?.title?.trim() ||
+    doc.title?.trim() ||
+    (typeof website?.meta?.title === 'string' ? website.meta.title.trim() : null) ||
+    siteName ||
     'Historia';
 
   // Description fallback chain
   const description =
-    doc.meta?.description ||
-    doc.lead ||
-    doc.excerpt ||
-    (typeof website?.meta?.description === 'string' ? website.meta.description : null) ||
+    doc.meta?.description?.trim() ||
+    doc.lead?.trim() ||
+    doc.excerpt?.trim() ||
+    (typeof website?.meta?.description === 'string' ? website.meta.description.trim() : null) ||
     undefined;
+
+  const ogLocale = OG_LOCALES[localeOf(path) ?? ''];
 
   // Image fallback chain
   const docImage = extractImage(doc);
@@ -100,10 +119,16 @@ export async function generateMeta(options: GenerateMetaOptions): Promise<Metada
   const canonical = path && siteUrl ? `${siteUrl}${path}` : undefined;
 
   return {
-    title,
+    // A page titled as the site itself (the front page) is not "Name | Name".
+    title: title === siteName ? { absolute: title } : title,
     description,
     alternates: canonical ? { canonical } : undefined,
     openGraph: {
+      ...(doc.publishedAt
+        ? { type: 'article' as const, publishedTime: doc.publishedAt }
+        : { type: 'website' as const }),
+      siteName,
+      locale: ogLocale,
       title,
       description: description || undefined,
       images: imageData

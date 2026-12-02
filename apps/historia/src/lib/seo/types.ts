@@ -33,4 +33,6 @@ export interface SEODocument extends SEOFields {
   featuredImage?: string | Media | null;
   lead?: string | null;
   excerpt?: string | null;
+  /** Set on articles and the like: makes the share an `article`, with its date. */
+  publishedAt?: string | null;
 }
