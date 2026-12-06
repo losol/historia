@@ -32,6 +32,7 @@ pnpm payment:get acme-shop-123-order-3456
 ```
 
 **Output:**
+
 - Payment state and status
 - Authorized, captured, refunded, and cancelled amounts
 - Customer profile information (if shared)
@@ -39,6 +40,7 @@ pnpm payment:get acme-shop-123-order-3456
 - Complete payment event history
 
 **Use Cases:**
+
 - Debug orphaned payments in production
 - Verify payment status without accessing the database
 - Check what customer information was shared via Vipps

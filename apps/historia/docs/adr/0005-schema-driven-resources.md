@@ -68,6 +68,7 @@ Introduce three new Payload collections to enable schema-driven resource managem
 ### Versioning Strategy
 
 **Full versioning enabled** for Resources collection:
+
 - **Rationale:** Datasets and statistical data are updated when new sources are discovered or historical research progresses
 - **Academic integrity:** Researchers must be able to reference specific versions
 - **Auditability:** Track how data has evolved over time
@@ -83,6 +84,7 @@ Introduce three new Payload collections to enable schema-driven resource managem
   ```
 
 **Draft/published only** for ResourceSchemas and ResourceTemplates:
+
 - Schemas and templates need review workflow but full history less critical
 - Configuration: `versions: { drafts: true }`
 
@@ -190,6 +192,7 @@ export const ResourceSchemas: CollectionConfig = {
 ```
 
 **Example Schema 1: Team Canvas**
+
 ```json
 {
   "schemaId": "team-canvas-v1",
@@ -226,6 +229,7 @@ export const ResourceSchemas: CollectionConfig = {
 ```
 
 **Example Schema 2: Time-Series Dataset**
+
 ```json
 {
   "schemaId": "time-series-v1",
@@ -423,6 +427,7 @@ export const ResourceTemplates: CollectionConfig = {
 ```
 
 **Example Template:**
+
 ```json
 {
   "name": "Team Canvas - Project Kickoff",

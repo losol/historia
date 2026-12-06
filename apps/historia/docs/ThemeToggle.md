@@ -39,6 +39,7 @@ The Historia ThemeToggle wraps the base ThemeToggle component from `@eventuras/r
 ## Theme Storage
 
 Theme preference is stored in localStorage with key `payload-theme` and can have values:
+
 - `"light"` - Force light mode
 - `"dark"` - Force dark mode
 - `null` - Auto (follows system preference)

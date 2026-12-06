@@ -30,6 +30,7 @@ Without a dedicated Events/Timeline collection:
 ### Requirements
 
 **Temporal Data:**
+
 - Support exact dates (1814-05-17)
 - Support year-only dates (1814)
 - Support approximate dates ("early 1800s", "ca. 1850")
@@ -37,6 +38,7 @@ Without a dedicated Events/Timeline collection:
 - Support BCE/CE dates
 
 **Relationships:**
+
 - Link to participants (persons, organizations)
 - Link to locations (places)
 - Link to related events (cause/effect, part of larger event)
@@ -44,11 +46,13 @@ Without a dedicated Events/Timeline collection:
 - Reference in articles/notes
 
 **Categorization:**
+
 - Event types (political, cultural, military, scientific, etc.)
 - Importance/significance level
 - Geographic scope (local, national, international)
 
 **Presentation:**
+
 - Public event pages with full context
 - Timeline visualization (JSON export)
 - Integration in articles (inline event cards)
@@ -61,6 +65,7 @@ Implement a **Timeline collection** (slug: `timelines`) with flexible date repre
 ### Versioning Strategy
 
 **Full versioning enabled:**
+
 - **Rationale:** Historical research updates understanding of events
 - **Example:** "Slaget ved Stiklestad" - dating and participant details are debated
 - **New sources:** Archaeological finds or document discoveries can change established facts
@@ -282,6 +287,7 @@ export const Timelines: CollectionConfig = {
 ```
 
 **Date Precision Levels:**
+
 - **Exact:** 1814-05-17 (day precision)
 - **Month:** May 1814
 - **Year:** 1814
@@ -290,11 +296,13 @@ export const Timelines: CollectionConfig = {
 - **Circa:** ca. 1850 (approximate)
 
 **Rationale:**
+
 - Store dates as ISO 8601 for sorting/filtering
 - Display date respects historical uncertainty
 - Supports both modern (exact) and ancient (approximate) events
 
 **Alternatives Considered:**
+
 - Separate "circa" field → Less flexible
 - Text-only dates → Can't sort chronologically
 - BC/AD enum → Handled by negative years in ISO
@@ -312,12 +320,14 @@ export const Timelines: CollectionConfig = {
 ```
 
 **Rationale:**
+
 - History is causal chains ("French Revolution → Napoleon")
 - "Part of" enables hierarchical events (battles in a war)
 - "Concurrent with" links parallel timelines
 - Enables graph visualization
 
 **Example:**
+
 ```
 Event: "Grunnloven undertegnes" (1814-05-17)
 Related Events:
@@ -327,6 +337,7 @@ Related Events:
 ```
 
 **Alternatives Considered:**
+
 - Untyped relationships → Loses semantic meaning
 - Separate fields per type → Too complex
 - Bidirectional enforcement → Too rigid
@@ -343,12 +354,14 @@ Related Events:
 ```
 
 **Rationale:**
+
 - Events involve multiple actors with different roles
 - Polymorphic (persons and organizations)
 - Roles provide context ("victim" vs "perpetrator")
 - Open-ended role field (not enum) for flexibility
 
 **Example:**
+
 ```
 Event: "Grunnloven undertegnes"
 Participants:
@@ -358,6 +371,7 @@ Participants:
 ```
 
 **Alternatives Considered:**
+
 - Separate persons/organizations fields → Loses polymorphism
 - Enum roles → Too restrictive (historical roles vary)
 - No roles → Loses important context
@@ -373,17 +387,20 @@ Participants:
 ```
 
 **Rationale:**
+
 - Location is "where", scope is "how widely it mattered"
 - Enables filtering ("show me global events")
 - Helps prioritize in timelines (show critical + international)
 - Separate from location (Pearl Harbor = local place, global scope)
 
 **Example:**
+
 - "Grunnloven undertegnes": national
 - "Treaty of Versailles": international
 - "Moon landing": global
 
 **Alternatives Considered:**
+
 - Infer from significance → Not always correlated
 - Omit → Loses important categorization
 
@@ -398,17 +415,20 @@ Participants:
 ```
 
 **Rationale:**
+
 - Many historical events span time (wars, reigns, movements)
 - Single-day events: only startDate
 - Periods: startDate + endDate
 - Current events: startDate + isOngoing
 
 **Timeline Rendering:**
+
 - Point events: markers
 - Duration events: bars/spans
 - Ongoing: open-ended bars
 
 **Alternatives Considered:**
+
 - Only single dates → Can't represent periods
 - Separate "Period" collection → Over-engineered
 
@@ -423,12 +443,14 @@ Participants:
 ```
 
 **Rationale:**
+
 - Timeline tooltips need brief text
 - RichText description too complex for tooltips
 - 300 characters = ~50 words (concise but informative)
 - Separate from description (different use cases)
 
 **Alternatives Considered:**
+
 - Auto-extract from description → Unreliable truncation
 - Use title only → Too minimal, no context
 - Longer limit → Defeats purpose of tooltip
@@ -444,17 +466,20 @@ Participants:
 ```
 
 **Rationale:**
+
 - Enables "show only major events" timeline view
 - Helps prioritize in condensed visualizations
 - Editorial judgment (not automatic)
 - Combined with geographicScope for filtering
 
 **Example Timeline Filters:**
+
 - "Critical + Global" → World wars, major inventions
 - "High + National" → Norwegian independence milestones
 - "All significance + Local" → Full regional history
 
 **Alternatives Considered:**
+
 - Numeric importance (1-10) → Too granular, hard to calibrate
 - Boolean "major event" → Too coarse
 - Omit → Timelines become cluttered
@@ -488,6 +513,7 @@ Events map to [`schema.org/Event`](https://schema.org/Event):
 ```
 
 **Property Mappings:**
+
 - `title` → `name`
 - `description` → `description`
 - `temporal.startDate` → `startDate`
@@ -537,29 +563,34 @@ Events map to [`schema.org/Event`](https://schema.org/Event):
 ## Future Enhancements (Out of Scope)
 
 **Advanced Temporal:**
+
 - BCE/CE display toggle
 - Multiple calendar systems (Julian, Gregorian)
 - Seasonal/astronomical dates ("Spring 1814")
 
 **Visualization:**
+
 - Interactive timeline component
 - Timeline embedding in articles
 - Map view (events on geographic map)
 - Network graph (causal relationships)
 
 **Rich Features:**
+
 - Media gallery (photos, paintings of event)
 - Contemporary quotes about event
 - Alternate perspectives (different sources)
 - Counterfactual analysis
 
 **Integration:**
+
 - Auto-link events in article text
 - "On this day in history" widget
 - Timeline comparison (parallel histories)
 - Export to Timeline.js format
 
 **Advanced Relationships:**
+
 - Weighted relationships (strong vs weak causal links)
 - Contested causality ("historians debate whether X caused Y")
 - Multiple interpretations
@@ -571,10 +602,12 @@ Events map to [`schema.org/Event`](https://schema.org/Event):
 Minimal structure: title, date, description.
 
 **Pros:**
+
 - Simple to implement
 - Easy for editors
 
 **Cons:**
+
 - Can't filter by type, scope, significance
 - No causal relationships
 - No participant tracking
@@ -587,10 +620,12 @@ Minimal structure: title, date, description.
 Events for single points, Periods for durations.
 
 **Pros:**
+
 - Clear separation
 - Simpler individual structures
 
 **Cons:**
+
 - Many events span time (wars, reigns)
 - Arbitrary distinction
 - Duplication of fields
@@ -602,10 +637,12 @@ Events for single points, Periods for durations.
 Separate collections: PoliticalEvents, MilitaryEvents, etc.
 
 **Pros:**
+
 - Tailored fields per type
 - Cleaner schemas
 
 **Cons:**
+
 - Fragmentation (hard to query all events)
 - Duplication of common fields
 - Events often span types (political + military)
@@ -617,10 +654,12 @@ Separate collections: PoliticalEvents, MilitaryEvents, etc.
 Store dates as "1939-09-01/1945-05-08" strings.
 
 **Pros:**
+
 - Standard format
 - Single field
 
 **Cons:**
+
 - Harder to query/sort
 - Doesn't support precision levels
 - No display override

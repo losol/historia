@@ -76,6 +76,7 @@ const tenantTemplates = createNotitiaTemplates();
 ### Multi-language Support
 
 The library includes built-in templates in three languages:
+
 - **en-US**: American English (default)
 - **nb-NO**: Norwegian Bokmål
 - **nn-NO**: Norwegian Nynorsk

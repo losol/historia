@@ -9,6 +9,7 @@ Proposed
 With the introduction of verified user fields (ADR 0002), we need to ensure that registry-verified data cannot be accidentally or maliciously modified by unauthorized users.
 
 Currently, the User collection has basic access control:
+
 - Users can update their own profile (`isAccessingSelf`)
 - Tenant admins can update users in their tenant
 - System admins can update any user
@@ -20,6 +21,7 @@ This model is too permissive for verified data. If a user's name is verified fro
 3. **Accidental overwrites** — API calls or bulk operations modifying verified data
 
 The only legitimate use cases for modifying verified data are:
+
 - **Legal name changes** — Handled through Vipps re-verification, not manual edits
 - **Data corrections** — Requires system-level administrative authority
 
@@ -48,6 +50,7 @@ The verification flags themselves are highly restricted:
 ```
 
 **Same applies to:**
+
 - `email_verified`
 - `phone_number_verified`
 
@@ -75,6 +78,7 @@ Name, email, and phone fields are protected when verified:
 ```
 
 **Same pattern applies to:**
+
 - `given_name`, `middle_name`, `family_name` — protected by `name_verified` (treated as atomic unit)
 - `email` — protected by `email_verified`
 - `phone_number` — protected by `phone_number_verified`
@@ -97,6 +101,7 @@ All three name fields (`given_name`, `middle_name`, `family_name`) are treated a
 ### Unverified Data
 
 If verification flags are `false`, normal access rules apply:
+
 - Users can update their own unverified data
 - Tenant admins can update users in their tenant
 - System admins can update any user
@@ -104,6 +109,7 @@ If verification flags are `false`, normal access rules apply:
 ### System Admin Responsibilities
 
 System admins who can modify verified data should:
+
 - **Document reasons** for changes (audit logging)
 - **Verify legitimacy** of change requests (name change documents, etc.)
 - **Prefer re-verification** via Vipps when possible
@@ -130,15 +136,18 @@ System admins who can modify verified data should:
 ### Mitigations
 
 **For legal name changes:**
+
 - Encourage users to log in via Vipps again to refresh verified data
 - Document the re-verification process for users
 
 **For data corrections:**
+
 - System admins can unset verification flag if data is incorrect
 - User can then update their own data
 - User should re-verify via Vipps when possible
 
 **For edge cases:**
+
 - System admin override remains available
 - Audit logging should track all verified data modifications
 

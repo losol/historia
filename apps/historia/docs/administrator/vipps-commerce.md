@@ -7,6 +7,7 @@
 When customers pay for products using **Vipps Express Checkout**, Historia receives verified personal information from the Norwegian national registry (Folkeregisteret) through Vipps. This data is automatically used to update customer profiles and mark certain fields as "verified" – ensuring data accuracy and compliance with data protection requirements.
 
 **Who should read this:**
+
 - Commerce managers handling orders and customer data
 - System administrators responsible for user data integrity
 - Support staff assisting customers with account issues
@@ -34,6 +35,7 @@ Historia matches incoming Vipps data to existing users **by email address only**
 - **Email is new** → New user account is created with all data verified
 
 **Important:** Phone numbers are NOT used for matching because:
+
 - Multiple users could have entered the same unverified phone number
 - Phone numbers can be reassigned over time
 - Email has a unique constraint in the database
@@ -109,6 +111,7 @@ To identify users with verified data in Payload CMS:
    - Verification checkboxes in the sidebar (checked = verified)
 
 **Verification flags location:**
+
 - Open any user document
 - Check sidebar for: `name_verified`, `email_verified`, `phone_number_verified`
 
@@ -119,16 +122,19 @@ To identify users with verified data in Payload CMS:
 #### Scenario 1: Customer Got Married and Changed Their Name
 
 **Situation:**
+
 - Customer's legal name changed in Folkeregisteret
 - Customer wants their Historia profile to reflect the new name
 - Name is currently marked as verified with old name
 
 **Solution:**
+
 1. Ask customer to **make a new Vipps purchase** (even a small amount)
 2. Vipps will provide updated name from Folkeregisteret
 3. Profile will automatically update with new verified name
 
 **Alternative (system-admin only):**
+
 1. Unset `name_verified` flag to `false` (see Manual Verification Override)
 2. User can now edit their own name
 3. Ask user to verify again via Vipps when convenient
@@ -136,6 +142,7 @@ To identify users with verified data in Payload CMS:
 #### Scenario 2: Customer Wants to Use Different Email Than Vipps
 
 **Situation:**
+
 - Customer's Vipps email is `work@company.no`
 - Customer wants to use `personal@gmail.com` for Historia
 - Email is currently verified and locked
@@ -143,12 +150,14 @@ To identify users with verified data in Payload CMS:
 **Solution:**
 
 **Option A (Recommended):**
+
 1. Customer cannot change verified email
 2. Explain that verified email ensures data accuracy for orders and invoicing
 3. Suggest customer update their email in Vipps/MobilePay app first
 4. Then make a new Vipps purchase to refresh the email
 
 **Option B (System-admin override):**
+
 1. System admin unsets `email_verified` flag (see Manual Verification Override)
 2. Customer can update email to `personal@gmail.com`
 3. Email is now unverified
@@ -159,6 +168,7 @@ To identify users with verified data in Payload CMS:
 #### Scenario 3: Customer Claims Their Phone Number Is Wrong
 
 **Situation:**
+
 - Customer says phone number in profile is incorrect
 - Phone number is verified from Vipps
 - Customer insists their "real" number is different
@@ -209,6 +219,7 @@ Only users with `system-admin` role can manually change verification flags or ed
 7. **Document the reason** (see Business Events section)
 
 **Example:**
+
 ```
 Reason: Customer legally changed name but cannot make Vipps purchase for re-verification. Name verified flag unset to allow manual update. Customer instructed to re-verify via Vipps Login when possible.
 ```
@@ -239,6 +250,7 @@ Every time a user's data is verified from Vipps, a **Business Event** is automat
 **Event Type:** `user.verified`
 
 **Event Data:**
+
 ```json
 {
   "type": "user.verified",
@@ -271,6 +283,7 @@ To see when and how a user's data was verified:
    - Timestamp of verification
 
 **Use cases for Business Events:**
+
 - **Audit trail:** Prove when and how data was verified for compliance
 - **Debugging:** Investigate user data issues or customer complaints
 - **Analytics:** Track how many users have verified data
@@ -289,6 +302,7 @@ When system-admins manually change verified data or flags, **create a business e
    - **Metadata:** Include reason and details
 
 **Example metadata:**
+
 ```json
 {
   "action": "unset_verification_flag",
@@ -305,6 +319,7 @@ When system-admins manually change verified data or flags, **create a business e
 ### Issue: Verified Data Not Updating After Vipps Payment
 
 **Symptoms:**
+
 - Customer completed Vipps payment
 - User profile shows old/incorrect data
 - Verification flags not set
@@ -327,11 +342,13 @@ When system-admins manually change verified data or flags, **create a business e
    - If no event exists, verification did not occur
 
 **Common causes:**
+
 - Webhook failed due to network issue
 - User matching failed (email mismatch)
 - Webhook handler error (check logs)
 
 **Resolution:**
+
 - Retry webhook from Vipps Developer Portal
 - OR ask customer to make another small Vipps purchase
 - OR manually trigger verification (system-admin only)
@@ -339,11 +356,13 @@ When system-admins manually change verified data or flags, **create a business e
 ### Issue: User Has Duplicate Accounts After Email Change
 
 **Symptoms:**
+
 - User changed email in Vipps/Folkeregisteret
 - Made a new Vipps purchase
 - Now has two accounts: old email and new email
 
 **Explanation:**
+
 - Matching strategy uses email as primary key
 - New email = no match = new account created
 - This is expected behavior (see [ADR 0004](../adr/0004-trusted-identity-providers.md))
@@ -368,17 +387,20 @@ When system-admins manually change verified data or flags, **create a business e
    - Their verified data is now up-to-date
 
 **Prevention:**
+
 - Educate customers to update email in Historia before changing it in Vipps
 - Or use Vipps Login instead of Vipps Checkout for re-verification (see [Vipps Login Guide](vipps-login.md))
 
 ### Issue: Customer Cannot Edit Their Own Name
 
 **Symptoms:**
+
 - Customer tries to update their name in profile
 - Field appears locked/disabled
 - Error message: "You cannot edit verified fields"
 
 **Explanation:**
+
 - Name is verified from Vipps (name_verified = true)
 - Verified data is protected from editing (see [ADR 0003](../adr/0003-user-field-access-control.md))
 - Only system-admin can edit verified fields
@@ -386,11 +408,13 @@ When system-admins manually change verified data or flags, **create a business e
 **Resolution:**
 
 **If customer's legal name actually changed:**
+
 1. Ask customer to update name in Folkeregisteret first
 2. Then make a new Vipps purchase to refresh data
 3. OR use Vipps Login to re-authenticate
 
 **If customer wants to use a nickname/preferred name:**
+
 1. Explain that verified name must match legal name for invoicing/compliance
 2. Consider adding a separate "display_name" or "preferred_name" field (not verified)
 3. OR system-admin can unset verification flag if appropriate
@@ -398,6 +422,7 @@ When system-admins manually change verified data or flags, **create a business e
 ### Issue: Phone Number Changed But Profile Not Updated
 
 **Symptoms:**
+
 - Customer changed phone number in Vipps/mobile carrier
 - Made a Vipps purchase
 - Profile still shows old phone number
@@ -417,6 +442,7 @@ When system-admins manually change verified data or flags, **create a business e
    - If new email, might have created new account
 
 **Resolution:**
+
 - Ask customer to verify their phone number is updated in Vipps app
 - Try Vipps Login instead of payment (see [Vipps Login Guide](vipps-login.md))
 - OR manually update phone number (system-admin only) and unset verification flag
@@ -442,9 +468,11 @@ When system-admins manually change verified data or flags, **create a business e
 ## Support Contacts
 
 For technical issues with Vipps integration:
+
 - **Vipps Support:** [Vipps Developer Support](https://developer.vippsmobilepay.com/)
 - **Historia Issues:** [GitHub Issues](https://github.com/losol/eventuras/issues)
 
 For questions about this guide:
+
 - Contact your system administrator
 - See [Contributing Guide](../../CONTRIBUTING.md) to propose documentation improvements

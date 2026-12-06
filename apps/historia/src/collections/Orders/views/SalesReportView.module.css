@@ -382,6 +382,7 @@
   font-size: 1.1rem;
 }
 
+/* biome-ignore lint/style/noDescendingSpecificity: a different link than .receiptOrderId a:hover. */
 .orderTitle a {
   color: var(--theme-text);
   text-decoration: none;

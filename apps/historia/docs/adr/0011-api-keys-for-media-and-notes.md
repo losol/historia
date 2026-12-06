@@ -67,6 +67,7 @@ We will enable **Payload CMS API Keys** on the Users collection.
 ### How It Works
 
 Payload CMS API keys are:
+
 - Stored securely on the user document (hashed)
 - Presented once upon creation (like GitHub personal access tokens)
 - Validated on each request using `Authorization: users API-Key <key>` header
@@ -95,6 +96,7 @@ Payload CMS API keys are:
 ### Alternative Considered: Collection-Level API Keys
 
 We considered adding `auth.useAPIKey` to Media and Notes collections directly, but:
+
 - Would create separate key management per collection (more complexity)
 - Harder to audit across collections
 - Doesn't align with Payload's recommended pattern (user-based API keys)
@@ -167,15 +169,18 @@ This hook is applied to all three API key fields (`enableAPIKey`, `apiKey`, `api
 ### Why Two Layers?
 
 This is necessary because the Users collection has `updateAndDeleteAccess` that allows:
+
 - System admins (✅ should have API key access)
 - Users updating themselves (❌ should NOT have API key access)
 - Tenant admins updating users in their tenant (❌ should NOT have API key access)
 
 The dual-layer approach ensures:
+
 1. **Field-level access** - Primary defense, strips fields from responses/updates for non-admins
 2. **beforeChange hook** - Secondary defense, explicitly blocks any modification attempts that bypass field-level access
 
 Together, these layers guarantee only system admins can:
+
 - View the API Keys tab in the admin UI
 - Generate API keys for users
 - Delete existing API keys
@@ -212,6 +217,7 @@ Together, these layers guarantee only system admins can:
 ## Future Considerations
 
 If more granular control is needed in the future, we could:
+
 1. Add custom middleware to validate API key scopes
 2. Implement collection-level or operation-level permissions on user documents
 3. Create a dedicated API Keys collection with custom access control

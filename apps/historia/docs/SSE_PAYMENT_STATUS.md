@@ -9,6 +9,7 @@ This implementation uses Server-Sent Events (SSE) to provide real-time payment s
 **File**: `apps/historia/src/app/api/payment/[reference]/events/route.ts`
 
 The SSE endpoint:
+
 - Polls the transaction status every 2 seconds
 - Sends status updates to connected clients
 - Closes connection when payment status changes from 'pending'
@@ -20,6 +21,7 @@ The SSE endpoint:
 **File**: `apps/historia/src/components/payment/PaymentStatusSSE.tsx`
 
 The React component:
+
 - Opens EventSource connection to SSE endpoint
 - Listens for payment status updates
 - Handles success/failure/timeout scenarios
@@ -31,6 +33,7 @@ The React component:
 **File**: `apps/historia/src/app/api/webhooks/vipps/route.ts`
 
 The webhook handler:
+
 - Receives payment events from Vipps
 - Updates transaction status in database
 - SSE endpoint detects the change via polling
@@ -309,12 +312,14 @@ test('payment status updates via SSE', async ({ page }) => {
 ### SSE connection not opening
 
 Check browser DevTools → Network → events:
+
 - Should see `text/event-stream` content type
 - Status should be 200 (open)
 
 ### Status not updating
 
 Check server logs:
+
 ```
 # Should see polling messages every 2 seconds
 DEBUG: Checking transaction status for reference=XXX
@@ -326,6 +331,7 @@ INFO: Transaction status updated: captured
 ### Connection timeout
 
 Default timeout is 5 minutes. If payment takes longer:
+
 1. User can refresh the page
 2. SSE will reconnect automatically
 3. Status will be updated

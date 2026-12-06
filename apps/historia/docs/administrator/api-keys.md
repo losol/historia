@@ -259,6 +259,7 @@ For security, rotate API keys periodically:
 **Problem**: API returns 401 Unauthorized
 
 **Solutions**:
+
 1. Verify the API key is correct (copy-paste carefully)
 2. Check the Authorization header format: `users API-Key YOUR-KEY`
 3. Ensure the key hasn't been deleted or revoked
@@ -269,6 +270,7 @@ For security, rotate API keys periodically:
 **Problem**: API returns 403 Forbidden
 
 **Solutions**:
+
 1. Check the user's roles and permissions
 2. Verify the user has access to the tenant/website if applicable
 3. Confirm the operation is allowed (e.g., site editors can't delete)
@@ -278,6 +280,7 @@ For security, rotate API keys periodically:
 **Problem**: File upload returns an error
 
 **Solutions**:
+
 1. Verify `Content-Type: multipart/form-data` header
 2. Check file size limits in Historia configuration
 3. Ensure the file field name is `file`

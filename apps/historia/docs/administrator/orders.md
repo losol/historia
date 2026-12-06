@@ -78,6 +78,7 @@ Orders in Historia follow a standard e-commerce lifecycle with five distinct sta
 | **Delete**               | ❌                                         | ❌     | ❌               | ✅               | ✅           |
 
 **Notes:**
+
 - **Create (Admin Panel):** Manually creating orders for phone/email orders or administrative corrections
 - **Create (Checkout):** All users (including guests) can create orders through the frontend checkout process
 - **Tenant-scoped:** Users with commerce/admin roles can only access orders in their assigned tenants
@@ -109,6 +110,7 @@ Protecting completed and canceled orders from accidental changes maintains finan
 **Scenario:** A commerce manager needs to update a customer's shipping address on a processing order.
 
 **Steps:**
+
 1. Navigate to **Commerce → Orders** in admin panel
 2. Find the order (filter by status = "Processing")
 3. Click to edit the order
@@ -124,6 +126,7 @@ Protecting completed and canceled orders from accidental changes maintains finan
 **Scenario:** A commerce manager notices a mistake in a completed order's total amount.
 
 **Steps:**
+
 1. Navigate to **Commerce → Orders**
 2. Find the completed order
 3. Click to edit the order
@@ -141,6 +144,7 @@ Protecting completed and canceled orders from accidental changes maintains finan
 **Scenario:** A site admin needs to put an order on hold due to inventory shortage.
 
 **Steps:**
+
 1. Navigate to **Commerce → Orders**
 2. Find the order (currently "Processing")
 3. Click to edit
@@ -158,6 +162,7 @@ Protecting completed and canceled orders from accidental changes maintains finan
 **Scenario:** A system admin needs to update a completed order's metadata for accounting reconciliation.
 
 **Steps:**
+
 1. Navigate to **Commerce → Orders**
 2. Find the completed order
 3. Click to edit (system admins always have edit access)
@@ -204,10 +209,12 @@ Protecting completed and canceled orders from accidental changes maintains finan
 ### "Access Denied" when trying to edit an order
 
 **Cause 1: Order status is locked**
+
 - **Check:** What is the order's current status?
 - **Solution:** If status is "on-hold", "completed", or "canceled", only system admins can edit. Contact a system admin if changes are needed.
 
 **Cause 2: Tenant mismatch**
+
 - **Check:** Is the order in a tenant you have access to?
 - **Solution:** Verify your role assignments in your user profile. Contact a system admin to add you to the correct tenant.
 
@@ -216,6 +223,7 @@ Protecting completed and canceled orders from accidental changes maintains finan
 ### Order total not calculating correctly
 
 **Cause:** Order prices are calculated by hooks on save
+
 - **Solution:** Make sure all order items have valid prices. The `populateOrderPrices` hook runs automatically on save to recalculate totals.
 
 ---
@@ -223,6 +231,7 @@ Protecting completed and canceled orders from accidental changes maintains finan
 ### Cannot change order status back to "pending" or "processing"
 
 **Cause:** Status workflow is designed to move forward
+
 - **Solution:** While technically possible, moving orders backward in status is not recommended. If you need to reopen an order, consider creating a new order and canceling the old one. System admins can force status changes if absolutely necessary.
 
 ---
@@ -230,6 +239,7 @@ Protecting completed and canceled orders from accidental changes maintains finan
 ### Customer email is not auto-populated
 
 **Cause:** No customer relationship selected
+
 - **Solution:** If you select a customer from the "Customer" field, their email will be auto-populated in the "User Email" field. This happens automatically on save using the `beforeValidate` hook.
 
 ---

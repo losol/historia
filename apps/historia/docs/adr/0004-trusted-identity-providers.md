@@ -63,12 +63,14 @@ return null;
 ```
 
 **Rationale:**
+
 - Email is `unique` constraint in Users collection — guaranteed no duplicates
 - Email is the primary authentication identifier
 - Simple, deterministic, and safe matching
 - Avoids phone number conflicts (multiple users could have same unverified phone)
 
 **Why NOT match by phone number:**
+
 - Phone numbers are NOT unique in the database
 - Users may manually enter the same phone number
 - Phone numbers can be reassigned over time
@@ -109,6 +111,7 @@ await payload.update({
 ```
 
 **Key Principles:**
+
 - ✅ **Always overwrite** name, email, phone with Vipps data
 - ✅ **Always set** verification flags to `true`
 - ✅ **Merge** arrays like addresses (don't replace entirely)
@@ -167,6 +170,7 @@ This ensures that every Vipps purchase updates the user's verified data.
 **Scenario:** User's phone number in Folkeregisteret changes.
 
 **Resolution:**
+
 1. Next Vipps interaction matches by email
 2. Updates phone number to new value from Vipps
 3. Old phone number is overwritten
@@ -179,12 +183,14 @@ This ensures that every Vipps purchase updates the user's verified data.
 **Scenario:** User's email in Vipps/Folkeregisteret changes.
 
 **Resolution:**
+
 1. Vipps provides new email address
 2. No match found on new email (old account exists with old email)
 3. New user account is created with new email
 4. Result: User has two accounts (old and new)
 
 **Mitigation:**
+
 - Email changes in Folkeregisteret are rare
 - System admin can manually merge accounts if needed
 - Business events provide audit trail for investigation
@@ -194,6 +200,7 @@ This ensures that every Vipps purchase updates the user's verified data.
 **Scenario:** User manually entered name before using Vipps.
 
 **Resolution:**
+
 1. Vipps data overwrites manual data
 2. Verification flags set to `true`
 3. User can no longer edit (see ADR 0003)
@@ -209,11 +216,13 @@ This architecture supports additional trusted identity providers:
 - **European eID** — EU cross-border authentication
 
 Each new provider would:
+
 1. Use the same matching strategy (email → create)
 2. Set verification flags to `true`
 3. Override existing data
 
 **Provider precedence** (if multiple providers used):
+
 1. Most recent verification wins
 2. All trusted providers are considered equally authoritative
 

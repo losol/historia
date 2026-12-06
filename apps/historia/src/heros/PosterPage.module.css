@@ -33,6 +33,7 @@
 }
 
 /* A poster card as the first block slides up over the field. */
+/* biome-ignore lint/style/noDescendingSpecificity: sets other properties than the :has() rule above. */
 .blocksOverlap > div:first-child {
   position: relative;
   margin-top: clamp(-7.5rem, -8vw, -3.5rem);

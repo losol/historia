@@ -169,6 +169,7 @@ T+2300ms: Client receives "authorized" → creates order
 ### Expected Log Patterns
 
 **Webhook-first scenario (orphaned payment detected):**
+
 ```
 [webhook] Payment authorized but no transaction exists yet. Business event stored.
 [sse] Found AUTHORIZED payment event from webhook, sending status update
@@ -177,6 +178,7 @@ T+2300ms: Client receives "authorized" → creates order
 ```
 
 **Normal scenario (user returns first):**
+
 ```
 [sse] Transaction not found yet, checking payment status
 [sse] Payment not yet confirmed by Vipps
@@ -258,11 +260,13 @@ T+2300ms: Client receives "authorized" → creates order
 ## Migration Notes
 
 **Before this change:**
+
 - Webhook attempted to create order directly
 - Recovery failed due to session access
 - Orphaned payment notifications sent to sales team
 
 **After this change:**
+
 - Webhook only stores business-event
 - SSE detects event and triggers order creation
 - No manual intervention needed

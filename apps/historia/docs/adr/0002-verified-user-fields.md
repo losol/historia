@@ -20,6 +20,7 @@ Currently, the User collection has fields for this data, and some verification f
 
 **Problem:**
 Without explicit verification tracking for names, we risk:
+
 - Losing data integrity when verified data is overwritten with self-reported data
 - Unable to enforce different validation rules for verified vs. unverified data
 - Compliance issues with handling registry-verified personal data
@@ -44,6 +45,7 @@ Extend the User collection with a new boolean field:
 ```
 
 This field covers all name components:
+
 - `given_name`
 - `middle_name`
 - `family_name`
@@ -54,18 +56,21 @@ All three name fields are treated as a single logical unit. When `name_verified=
 ### Existing Verification Fields
 
 The following fields already exist and follow the same pattern:
+
 - `email_verified` — Email verified by trusted source
 - `phone_number_verified` — Phone number verified by trusted source
 
 ### Field Semantics
 
 **Verified = True** means:
+
 - Data was provided by a trusted identity provider
 - Data is considered authoritative (e.g. from Folkeregisteret)
 - Data should not be casually modified
 - Changes require special permissions (see ADR 0003)
 
 **Verified = False** means:
+
 - Data was self-reported by the user
 - Data may require additional validation
 - User can modify their own data
@@ -73,9 +78,11 @@ The following fields already exist and follow the same pattern:
 ### Trusted Sources
 
 Currently, the only trusted identity provider is:
+
 - **Vipps** — Norwegian payment and identity service with Folkeregisteret integration
 
 Future trusted sources may include:
+
 - BankID
 - Other OpenID Connect providers with verified claims
 
@@ -147,6 +154,7 @@ await payload.create({
 ```
 
 **Benefits:**
+
 - **Source tracking** — Know which provider verified the data (Vipps, BankID, etc.)
 - **Audit trail** — Full history for compliance and security
 - **Change tracking** — See what values changed during verification

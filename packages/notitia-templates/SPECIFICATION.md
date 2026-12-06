@@ -253,9 +253,11 @@ const reminder = notitiaTemplates.render('sms', 'event-reminder', {
 ### Dependencies
 
 **Production Dependencies:**
+
 - `handlebars` ^4.7.8 - Templating engine
 
 **Development Dependencies:**
+
 - `vite` 7.2.6 - Build tool
 - `vitest` 4.0.15 - Test framework
 - `typescript` 5.9.3 - Type support
@@ -274,6 +276,7 @@ pnpm lint   # Runs linting
 ### Testing
 
 The library has a comprehensive test suite with 28 tests covering:
+
 - Default template rendering
 - Custom templates and overriding
 - Conditional blocks and logic
@@ -298,6 +301,7 @@ The library requires Node.js 22+ and uses ESM (ECMAScript Modules). To handle Ty
 ## Future Extensions
 
 The library is designed to be easily extended with:
+
 - More default templates as needed
 - Multi-language support (i18n)
 - Template validation

@@ -20,6 +20,7 @@ With `--scenario=abort` it cancels the payment before approval and checks that
 the site says the payment failed.
 
 **Usage:**
+
 ```bash
 pnpm e2e:vipps --base-url https://staging.example.com
 pnpm e2e:vipps --base-url https://staging.example.com --scenario=abort
@@ -27,6 +28,7 @@ pnpm e2e:vipps --base-url https://staging.example.com --headed --keep
 ```
 
 **Required Environment Variables** (the same Vipps test merchant as the site):
+
 ```bash
 VIPPS_CLIENT_ID=<test-client-id>
 VIPPS_CLIENT_SECRET=<test-client-secret>
@@ -36,6 +38,7 @@ VIPPS_TEST_PHONE=4712345678   # the MT test user
 ```
 
 **Approval:**
+
 - The payment is approved with Vipps' [force approve](https://developer.vippsmobilepay.com/docs/APIs/epayment-api/api-guide/operations/force-approve/) endpoint.
 - It only works in the test environment. The script refuses a `VIPPS_API_URL` that is not `apitest`.
 - The test user must have approved one payment by hand in the MT app first.
@@ -48,16 +51,19 @@ VIPPS_TEST_PHONE=4712345678   # the MT test user
 Fetch detailed information about a Vipps payment using the payment reference.
 
 **Usage:**
+
 ```bash
 pnpm vipps:get-payment <payment-reference>
 ```
 
 **Example:**
+
 ```bash
 pnpm vipps:get-payment acme-shop-123-order-3456
 ```
 
 **Required Environment Variables:**
+
 ```bash
 VIPPS_CLIENT_ID=<your-client-id>
 VIPPS_CLIENT_SECRET=<your-client-secret>
@@ -67,6 +73,7 @@ VIPPS_API_URL=https://apitest.vipps.no  # Optional; https://api.vipps.no for pro
 ```
 
 **Output:**
+
 - Payment state and status
 - Authorized, captured, refunded, and cancelled amounts
 - Customer profile information (if shared)
@@ -74,6 +81,7 @@ VIPPS_API_URL=https://apitest.vipps.no  # Optional; https://api.vipps.no for pro
 - Complete payment event history
 
 **Use Cases:**
+
 - Debug orphaned payments in production
 - Verify payment status without accessing the database
 - Check what customer information was shared via Vipps
@@ -89,6 +97,7 @@ VIPPS_API_URL=https://apitest.vipps.no  # Optional; https://api.vipps.no for pro
 Create default shipping products for Vipps checkout.
 
 **Usage:**
+
 ```bash
 DATABASE_URI="your-db-uri" CMS_SECRET="your-secret" pnpm tsx scripts/seed-shipping-products.ts
 ```
@@ -102,6 +111,7 @@ DATABASE_URI="your-db-uri" CMS_SECRET="your-secret" pnpm tsx scripts/seed-shippi
 Generate TypeScript types from app config schema.
 
 **Usage:**
+
 ```bash
 pnpm generate:config-types
 ```
