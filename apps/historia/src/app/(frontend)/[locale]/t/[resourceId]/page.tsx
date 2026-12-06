@@ -140,7 +140,7 @@ export default async function TermPage({ params: paramsPromise }: Readonly<Args>
                   primaryDefinition.sources.length > 0 && (
                     <div className="mt-4">
                       <p className="text-sm font-semibold">Sources:</p>
-                      <ul className="list-disc list-inside text-sm">
+                      <ul className="list-disc pl-5 text-sm">
                         {primaryDefinition.sources.map((source) => {
                           if (typeof source === 'object' && source !== null && 'title' in source) {
                             return (
@@ -178,7 +178,7 @@ export default async function TermPage({ params: paramsPromise }: Readonly<Args>
                     {Array.isArray(def.sources) && def.sources.length > 0 && (
                       <div className="mt-2">
                         <p className="text-sm font-semibold">Sources:</p>
-                        <ul className="list-disc list-inside text-sm">
+                        <ul className="list-disc pl-5 text-sm">
                           {def.sources.map((source) => {
                             if (
                               typeof source === 'object' &&
@@ -226,7 +226,7 @@ export default async function TermPage({ params: paramsPromise }: Readonly<Args>
             {relatedTerms.length > 0 && (
               <Section>
                 <Heading as="h2">Related Terms</Heading>
-                <ul className="list-disc list-inside">
+                <ul className="list-disc pl-5">
                   {relatedTerms.map((rt) => {
                     if (typeof rt === 'object' && rt !== null && 'title' in rt) {
                       return (

@@ -12,12 +12,14 @@ Historia is a multi-tenant CMS built on Payload CMS, where multiple websites (te
 - `site-member` — Basic member access
 
 This binary model is insufficient for real-world CMS workflows where organizations need:
+
 - **Content editors** who can create and update content without full administrative privileges
 - **Commerce managers** who can manage products/orders without structural access
 - Clear separation between editorial work, e-commerce operations, and structural/configuration changes
 - Delegation of specialized responsibilities without granting broad admin privileges
 
 **Current Problem**:
+
 1. Articles, Happenings, and other content collections use the `authenticated` access control, which is too permissive
 2. Role field naming is ambiguous - `roles` could refer to global or site-specific roles
 3. No way to grant e-commerce permissions without full admin access
@@ -31,6 +33,7 @@ This binary model is insufficient for real-world CMS workflows where organizatio
 This ADR takes a **direct role-based approach** rather than introducing a permission abstraction layer.
 
 **Why direct role checking:**
+
 - ✅ **Simple to understand** — Role → Collection access is explicit
 - ✅ **Less overhead** — No permission mapping layer
 - ✅ **Payload CMS natural** — Works with Payload's multi-tenant plugin seamlessly
@@ -38,6 +41,7 @@ This ADR takes a **direct role-based approach** rather than introducing a permis
 - ✅ **Easy to test** — Direct relationship between roles and access
 
 **Future-proof:**
+
 - Can introduce permission layer later if role count grows significantly
 - Documented as "Phase 1" enhancement in Future Enhancements section
 - Current implementation makes permission-layer addition straightforward
@@ -55,6 +59,7 @@ tenants: [{ tenant: Website, siteRoles: ['admin', 'editor'] }];
 ```
 
 This eliminates confusion between:
+
 - **Global roles** (`user.roles`) — `system-admin` (only)
 - **Site roles** (`user.tenants[].siteRoles`) — `admin`, `editor`, `commerce`, `member`
 
@@ -81,6 +86,7 @@ Site Roles (user.tenants[].siteRoles):
 - Example: User with `['editor', 'commerce']` can both edit articles AND manage products
 
 Example user configuration:
+
 ```typescript
 {
   email: "sarah@example.com",
@@ -127,6 +133,7 @@ Example user configuration:
 | Persons                    | Read             | Read                          | Read                            | ✅ Full access                       | ✅ Full access                     |
 
 **Legend**:
+
 - ✅ = Has permission
 - ❌ = No permission
 - "Read, drafts too" = Can see the site's content, drafts included, without changing it
@@ -140,6 +147,7 @@ the public site. The `member` role is the read-only reader of the admin, not
 membership of the site: it reads every draft of the website.
 
 **Notes on Role Combination**:
+
 - Permissions are **additive** — users with multiple roles get the union of permissions
 - A user with `['editor', 'commerce']` can edit articles **AND** manage products
 - Access control functions use `...spread` to combine tenant IDs from all relevant roles
@@ -396,6 +404,7 @@ export const accessOR = (...accessFunctions: Access[]): Access => {
     },
 ],
 });
+
 ````
 
 **Database schema changes:**
@@ -509,6 +518,7 @@ await db.execute(sql`
 ````
 
 **Migration Status:**
+
 - ✅ Both migrations created and tested
 - ✅ Executed successfully (all 13 migrations applied)
 - ✅ TypeScript types regenerated to match schema
@@ -517,6 +527,7 @@ await db.execute(sql`
 ### Future Enhancements
 
 **Phase 1: Permission-Based Access Control (PBAC)**
+
 - Introduce permission layer mapping permissions to roles
 - Example: `'content:create'` → `['admin', 'editor']`
 - Benefits: Centralized permission management, easier to audit, DRY principle
@@ -524,6 +535,7 @@ await db.execute(sql`
 - Reference: Similar to how Payload's built-in admin UI uses `permissions` object
 
 **Phase 2: Advanced Workflows**
+
 - **Approval workflow** — Editors submit drafts for admin approval before publish
 - **Field-level permissions** — Restrict specific fields per role (e.g., `publishedAt` admin-only)
 - **Collection-specific roles** — `article-editor`, `product-editor` for granular control
@@ -531,24 +543,27 @@ await db.execute(sql`
 - **Time-bound roles** — Temporary access with expiration dates
 
 **Phase 3: Custom Role Combinations**
+
 - **Role bundles** — Define custom combinations (e.g., "content-manager" = editor + commerce)
 - **Conditional permissions** — Time-based, IP-based, or context-based access
 - **Role hierarchy** — Inherit permissions from parent roles
 - [ ] `apps/historia/src/collections/Carts.ts`
 
 **5. Database Migration**
+
 - [ ] `pnpm payload migrate:create` — Generate migration
 - [ ] Review auto-generated migration (field rename + enum changes)
 - [ ] `pnpm payload migrate` — Apply migration
 
 **6. Type Generation**
+
 - [ ] `pnpm payload generate:types` — Update TypeScript types
 
 #### Phase 2: Enhanced Draft Visibility (Optional)
 
 - [ ] `apps/historia/src/access/publishedOrEditableAccess.ts`
 - [ ] Update `read` access in content collections
-  if (!req.user || !('email' in req.user)) return false;
+      if (!req.user || !('email' in req.user)) return false;
 
   // System admins have full access
   if (isSystemAdmin(req.user)) return true;

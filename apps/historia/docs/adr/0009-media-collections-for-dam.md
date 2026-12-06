@@ -21,23 +21,27 @@ Without media organization:
 ### Requirements
 
 **Organization:**
+
 - Group media into named collections
 - Support hierarchical structure (collection can have parent collection)
 - Descriptive metadata per collection
 - Backward compatible (existing uncategorized media still works)
 
 **Multi-Tenancy & Sharing:**
+
 - Collections can specify allowed tenants (ACL)
 - Media in a collection inherits access rules
 - Support shared media across multiple websites/tenants
 - Admin override for managing all collections
 
 **User Experience:**
+
 - Filter media by collection in admin UI
 - Browse hierarchical collection structure
 - Keep existing media outside collections (uncategorized)
 
 **Future Considerations:**
+
 - Access control implementation (deferred to later phase)
 - Advanced DAM features (tags, metadata fields)
 - Collection templates or presets
@@ -169,6 +173,7 @@ Implement a **Media Collections** collection (slug: `media-collections`) to orga
   - Can add `allowedTenants` field later without migration
 
 **Phase 1 Access Control:**
+
 - Collections: read=anyone, create/update=admins, delete=admins
 - Media: existing access rules unchanged
 - Collections are organizational metadata, not security boundaries
@@ -204,12 +209,14 @@ Implement a **Media Collections** collection (slug: `media-collections`) to orga
 ### Migration Strategy
 
 **Phase 1 (This ADR - Implemented):**
+
 1. Create `media-collections` collection
 2. Add optional `collection` field to Media (hasMany: true)
 3. Generate migration with new schema
 4. All existing media: `collection: []` (uncategorized)
 
 **Phase 2 (Future ADR):**
+
 - Add `allowedTenants` field to MediaCollections
 - Implement access control based on `allowedTenants`
 - Define empty tenant behavior
@@ -219,12 +226,14 @@ Implement a **Media Collections** collection (slug: `media-collections`) to orga
 ### Admin UI Considerations
 
 **Media Collection Management:**
+
 - List view shows hierarchy (parent collection)
 - Filter media by collection in Media admin
 - Collection selector when uploading media
 - Show collection name in Media list view (if set)
 
 **Future Enhancements:**
+
 - Breadcrumb navigation for hierarchy
 - Collection tree view
 - Drag-and-drop to move media between collections
@@ -267,6 +276,7 @@ Implement a **Media Collections** collection (slug: `media-collections`) to orga
 ```
 
 **Rejected:**
+
 - ❌ Not flexible (predefined categories)
 - ❌ No hierarchy support
 - ❌ No per-category ACL
@@ -275,6 +285,7 @@ Implement a **Media Collections** collection (slug: `media-collections`) to orga
 ### 2. Use Existing Topics Collection
 
 **Rejected:**
+
 - ❌ Topics are for content categorization (semantic)
 - ❌ Media Collections are organizational (structural)
 - ❌ Different access control needs
@@ -285,6 +296,7 @@ Implement a **Media Collections** collection (slug: `media-collections`) to orga
 Store media in actual filesystem folders like `public/media/marketing/social/`
 
 **Rejected:**
+
 - ❌ Hard to manage ACL per folder
 - ❌ Difficult to move media between folders
 - ❌ No metadata or localization
@@ -296,6 +308,7 @@ Store media in actual filesystem folders like `public/media/marketing/social/`
 Many-to-many tags instead of single collection
 
 **Rejected for MVP:**
+
 - ⚠️ More complex UI (multiple tags)
 - ⚠️ Harder to browse hierarchically
 - ⚠️ ACL becomes complex (tag intersection logic)
@@ -306,6 +319,7 @@ Many-to-many tags instead of single collection
 ### Database Migration
 
 Generated migration will:
+
 1. Create `media_collections` table
 2. Add `media.collection_id` column (nullable)
 3. No data migration needed (existing media has `null`)
@@ -385,12 +399,14 @@ export const MediaCollections: CollectionConfig = {
 ```
 
 **How it works:**
+
 1. On save, check if `parentCollection` is set
 2. Traverse parent chain, tracking visited IDs
 3. If we encounter current collection ID → circular reference detected
 4. Throw validation error before saving
 
 **Edge cases handled:**
+
 - Direct self-reference (A → A)
 - Two-level cycle (A → B → A)
 - Deep chain cycle (A → B → C → A)

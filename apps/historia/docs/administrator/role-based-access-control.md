@@ -13,9 +13,11 @@ Historia uses a **role-based access control (RBAC)** system to manage what users
 ### Role Types
 
 **Global Roles** (apply across all websites):
+
 - `system-admin` — Full system access (the only global role)
 
 **Site Roles** (apply per website/tenant):
+
 - `admin` — Full control of the website
 - `editor` — Content creation and editing
 - `commerce` — Product and order management
@@ -52,6 +54,7 @@ admins and editors see forms and redirects but cannot change them.
 **Full control of the website/tenant**
 
 **Can do:**
+
 - ✅ Create, edit, delete all content (articles, pages, products, etc.)
 - ✅ Manage products and view orders
 - ✅ Upload and delete media
@@ -59,6 +62,7 @@ admins and editors see forms and redirects but cannot change them.
 - ✅ Manage website settings (limited - cannot delete website)
 
 **Cannot do:**
+
 - ❌ Create or delete websites (global admins only)
 - ❌ Manage structural elements like topics, places, persons (global admins only)
 
@@ -71,6 +75,7 @@ admins and editors see forms and redirects but cannot change them.
 **Content creation and editorial work**
 
 **Can do:**
+
 - ✅ Create and edit articles, notes, happenings, cases
 - ✅ Upload media (images, documents)
 - ✅ Update organization details
@@ -78,6 +83,7 @@ admins and editors see forms and redirects but cannot change them.
 - ✅ View version history
 
 **Cannot do:**
+
 - ❌ Delete content (admins only)
 - ❌ Delete media (admins only)
 - ❌ Create or edit pages (structural, admins only)
@@ -93,12 +99,14 @@ admins and editors see forms and redirects but cannot change them.
 **E-commerce and store management**
 
 **Can do:**
+
 - ✅ Create and edit products
 - ✅ View and update orders
 - ✅ Create and update shipments
 - ✅ View transactions (read-only)
 
 **Cannot do:**
+
 - ❌ Delete products, orders, or shipments
 - ❌ Create or edit content (articles, notes, etc.)
 - ❌ Delete transactions
@@ -113,11 +121,13 @@ admins and editors see forms and redirects but cannot change them.
 **Read-only access with draft visibility**
 
 **Can do:**
+
 - ✅ View published content
 - ✅ View drafts on assigned websites (for collaboration)
 - ✅ View own cart and orders
 
 **Cannot do:**
+
 - ❌ Create, edit, or delete anything
 - ❌ Upload media
 - ❌ View other users' orders
@@ -154,6 +164,7 @@ either could join any website as its admin.
 ### Multiple Roles
 
 Users can have **multiple roles on the same website**:
+
 - ✅ **Editor + Commerce** — Can write content AND manage products
 - ✅ **Editor + Member** — Member is redundant (editor includes member permissions)
 - ✅ **Admin + Editor** — Admin includes all permissions, so editor is redundant
@@ -163,6 +174,7 @@ Users can have **multiple roles on the same website**:
 ### Different Roles on Different Sites
 
 Example user configuration:
+
 ```
 Sarah Johnson
   Website A → Admin (full control)
@@ -206,6 +218,7 @@ Sarah Johnson
 | **Persons**       | Read   | Read      | Read     | ✅ Full     | ✅ Full      |
 
 **Legend:**
+
 - ✅ = Has permission
 - ❌ = No permission
 - "Full" = Create, Read, Update, Delete
@@ -219,6 +232,7 @@ Sarah Johnson
 ### Scenario 1: Blog with Multiple Writers
 
 **Setup:**
+
 - Website: `company-blog.com`
 - User A: `editor` (writes articles)
 - User B: `editor` (writes articles)
@@ -231,6 +245,7 @@ Sarah Johnson
 ### Scenario 2: E-commerce Store with Content Team
 
 **Setup:**
+
 - Website: `online-store.com`
 - User A: `editor` (writes product descriptions and blog posts)
 - User B: `commerce` (manages products and orders)
@@ -244,6 +259,7 @@ Sarah Johnson
 ### Scenario 3: Multi-Site Agency
 
 **Setup:**
+
 - User (Agency Manager):
   - `client-a.com` → `admin`
   - `client-b.com` → `admin`
@@ -301,6 +317,7 @@ Sarah Johnson
 ## Technical Details
 
 For technical implementation details, see:
+
 - [ADR 0001: Site Roles and Access Control](../adr/0001-site-editor-role.md)
 - [Payload CMS Access Control Documentation](https://payloadcms.com/docs/access-control/overview)
 - [Payload Multi-Tenant Plugin](https://payloadcms.com/docs/plugins/multi-tenant)

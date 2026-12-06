@@ -43,6 +43,13 @@ overrides:
   # MCP SDK accepts, and @payloadcms/plugin-mcp hands it zod 3 schemas. That zod
   # 3 has no fixed release and stays.
   "@eventuras/app-config>zod": ^4.6.6
+  # drizzle-kit (under Payload's database adapters) loads its config through
+  # @esbuild-kit, which pins ~0.18. Payload calls drizzle-kit's API, not that
+  # loader, and the transform API it uses is unchanged in 0.25.
+  # GHSA-67mh-4wv8-2f99 (moderate).
+  "@esbuild-kit/core-utils>esbuild": ^0.25.12
+  # webpack's minimizer and vite, under @sentry/nextjs. GHSA-6jpm-p5cq-9q44 (moderate).
+  "terser@>=5.0.0 <5.51.3": ^5.51.3
 
 # Supply-chain protection: do not resolve packages published less than
 # 10 days ago. Mirrors the eventuras monorepo posture.

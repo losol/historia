@@ -177,7 +177,7 @@ export default async function Page({ params: paramsPromise }: Readonly<Args>) {
                 loading="eager"
               />
               {imageProps.caption && (
-                <div className="text-sm text-muted-foreground mt-2">
+                <div className="text-sm text-text-muted mt-2">
                   <RichText data={imageProps.caption} />
                 </div>
               )}

@@ -7,12 +7,14 @@ Accepted
 ## Context
 
 Historia needs a domain-agnostic way to model instructional and procedural content across multiple use cases:
+
 - Cooking and baking recipes
 - Assembly and building instructions
 - IT test plans and operational procedures
 - How-to guides and tutorials
 
 The MVP focus is to establish:
+
 - A stable and composable content structure
 - A good authoring experience in Payload CMS
 - Clear separation between resources (what you need) and instructions (what you do)
@@ -22,6 +24,7 @@ The MVP focus is to establish:
 
 **Historia's Story Block Pattern:**
 The existing `storyField()` provides a proven pattern for composable content:
+
 - Used successfully in Articles, Pages, and Cases collections
 - Provides flexible block-based content with drag-and-drop reordering
 - Mature admin UI with good editor experience
@@ -29,6 +32,7 @@ The existing `storyField()` provides a proven pattern for composable content:
 
 **Happenings Collection Pattern:**
 The `happenings` collection demonstrates hierarchical structure:
+
 - Top-level context fields (title, lead, image)
 - Story field for narrative content
 - Program field (blocks) for structured event content
@@ -37,6 +41,7 @@ The `happenings` collection demonstrates hierarchical structure:
 ### Key Design Question
 
 How to structure procedural content in Payload CMS that:
+
 - Leverages proven storyField infrastructure
 - Supports both flat and nested instruction structures
 - Allows mixing narrative and procedural content
@@ -46,6 +51,7 @@ How to structure procedural content in Payload CMS that:
 ## Decision
 
 Create an **Instructions collection** (slug: `instructions`) using the story-based pattern:
+
 - **Story field** contains all content as composable blocks
 - **ResourcesBlock** for materials and tools (unified via type field)
 - **InstructionBlock** for individual instruction steps
@@ -90,10 +96,12 @@ Instructions Collection
 ### Authoring Experience
 
 **Top-Level Fields:**
+
 - Editors define title, lead (summary), and hero image
 - Standard Historia pattern for basic metadata
 
 **Story Blocks (Composable Content):**
+
 - Editors build content by adding blocks in any order
 - ResourcesBlock for materials or tools (type field differentiates)
 - InstructionBlock for individual steps
@@ -101,6 +109,7 @@ Instructions Collection
 - Content block for narrative text, tips, warnings
 
 **Flexible Structure:**
+
 - **Flat structure** - Add ResourcesBlock + multiple InstructionBlocks directly
 - **Nested structure** - Use InstructionSection with nested resources and steps
 - **Mixed content** - Combine narrative (Content) with procedural blocks
@@ -111,6 +120,7 @@ Instructions Collection
 The story-based structure enables multiple presentation modes:
 
 **Shopping List Aggregation:**
+
 ```typescript
 // Aggregate all materials across story
 const allMaterials = instruction.story
@@ -124,6 +134,7 @@ const allTools = instruction.story
 ```
 
 **Section-specific Resources:**
+
 ```typescript
 // Get materials for a specific section
 const prepStepResources = instruction.story
@@ -132,6 +143,7 @@ const prepStepResources = instruction.story
 ```
 
 **Progressive Disclosure:**
+
 - Frontend can show complete overview (all resources upfront)
 - Or progressive sections (resources shown per section)
 - Interactive checklist (user tracks progress)
@@ -204,28 +216,33 @@ This separation of authoring structure (admin UX) from presentation (frontend UX
 The chosen structure allows the following additions without data migration:
 
 **Resources Collection:**
+
 - Activate `resourceRef` in ResourcesBlock items
 - Link to dedicated collection with images, substitutes, nutritional data
 - Reusable resource definitions across instructions
 
 **Instruction Templates:**
+
 - Add `templateRef` to InstructionBlock
 - Library of common steps (e.g., "Preheat oven", "Measure ingredients")
 - Parameterized templates with variable fields
 
 **Enhanced Metadata:**
+
 - Duration estimates per InstructionBlock
 - Difficulty indicators
 - Expected outcomes
 - Prerequisites
 
 **Additional Block Types:**
+
 - NutritionBlock (for recipes)
 - WarningBlock (safety warnings)
 - VideoBlock (instructional videos)
 - ComparisonBlock (alternatives/substitutes)
 
 **Interactive Features:**
+
 - Progress tracking (checkboxes per step)
 - Timer integration
 - Voice control for hands-free following
@@ -318,5 +335,6 @@ The chosen structure allows the following additions without data migration:
 **Author**: Project Architect (revised from original)
 **Related ADRs**: None
 **Changelog**:
+
 - 2026-01-25: Revised to use story-based approach instead of separate fields
 - 2026-01-24: Initial proposal with separate materials/tools/sections fields

@@ -111,6 +111,7 @@ Test users are required to complete payments in the MT test app:
 ### Install Dependencies
 
 From the monorepo root:
+
 ```bash
 pnpm install
 ```
@@ -175,6 +176,7 @@ Many tests require manual interaction with the MT test app:
 4. The test can then verify the final state
 
 Example test output:
+
 ```
 ℹ️  Manual step required:
 1. Open the redirectUrl in MT test app: vippsMT://...

@@ -26,6 +26,7 @@ const poster = await historia.products.get('plakat-fyret'); // by slug, or null
 ## Which website you read from
 
 Historia serves several websites from one deployment and answers each domain with that website's content only.
+
 - `baseUrl` must be one of the website's own domains, as set under the website's domains in Historia.
 - Any other domain gets a 403, and the error says so.
 - Only published content is returned.
@@ -54,6 +55,7 @@ Every call also takes a `signal` to cancel it.
 - `products.getByResourceId(resourceId)`: one product by its short id, the one in its URL after the slug (`…--n5rnun9`), or `null`. It never changes, so a link made with it holds when the slug does.
 
 A product has:
+
 - **`id`, `resourceId`, `slug`, `title`, `lead`, `productType`.**
 - **`price`:** `{ amountExVat, vatAmount, amountIncVat, vatRate, currency }`, in minor units (øre). It is `null` without a price.
 - **`image`:** `{ url, width, height, alt, sizes }`. The `sizes` are `thumbnail`, `square`, `landscape` and so on.
@@ -87,6 +89,7 @@ const note = await historia.notes.get('dugnad-pa-kaia'); // by slug, or null
 - `notes.getByResourceId(resourceId)`: one note by its short id, as for products.
 
 A note has:
+
 - **`id`, `resourceId`, `slug`, `title`, `publishedAt` and `updatedAt`.**
 - **`image`:** as a product's, or `null`. **`imageCaption`** is its caption as plain text.
 - **`content`:** its text, as rich text (below). Empty when it has none.

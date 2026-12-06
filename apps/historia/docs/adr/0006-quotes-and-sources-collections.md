@@ -86,17 +86,20 @@ Implement two new Payload collections with a clear separation of concerns:
 ```
 
 **MVP Decision:**
+
 - **Single author** (not array) - For simple quotes with one person
 - **Persons only** (not organizations) - Organizations use `attributionText` instead
 - **For complex sources** - Users should create a Source entry with contributors array
 
 **Rationale:**
+
 - Covers 95% of use cases (single person quotes)
 - Reduces UI complexity for MVP
 - Sources collection handles multi-author and organizational works properly
 - Can expand to polymorphic array later if needed
 
 **Alternatives Considered:**
+
 - ~~Polymorphic persons/organizations~~ → Deferred to Sources collection
 - ~~Multiple authors (array)~~ → Deferred; use Sources for complex cases
 
@@ -113,16 +116,19 @@ Implement two new Payload collections with a clear separation of concerns:
 ```
 
 **MVP Decision:**
+
 - **Single text field** - For organizations, uncertain attribution, or unknown authors
 - **Conditional display** - Only shown when `author` is not selected
 - **Removed `attributionType`** - Deferred to future enhancement
 
 **Rationale:**
+
 - Simpler UX for MVP - either pick a person or type attribution text
 - Free-form text handles all edge cases ("WHO", "Anonymous", "Attributed to Mark Twain")
 - Can add structured type field later if filtering becomes important
 
 **Alternatives Considered:**
+
 - ~~attributionType + attributionText~~ → Over-engineered for MVP
 - Separate authorText field → Merged into attributionText for simplicity
 
@@ -143,12 +149,14 @@ hooks: {
 ```
 
 **Rationale:**
+
 - Quote text is rich text and localized → Can't use directly as title
 - Author name + resourceId creates scannable admin list
 - Auto-generation ensures consistency
 - Falls back gracefully (attributionText → "Quote")
 
 **Alternatives Considered:**
+
 - Manual title field → Inconsistent, extra work for users
 - First N chars of quote → Unreliable with rich text, loses context
 - Only resourceId → Less human-readable in admin
@@ -164,11 +172,13 @@ richText({
 ```
 
 **Rationale:**
+
 - Quotes may need emphasis, italics, or line breaks
 - Multilingual sites need translated quotes
 - Consistency with other content types (Notes, Articles)
 
 **Alternatives Considered:**
+
 - Plain textarea → Loses formatting (some quotes need emphasis)
 - Non-localized → Forces single language per quote
 
@@ -188,12 +198,14 @@ richText({
 ```
 
 **Rationale:**
+
 - Source is the work (book, speech, article)
 - Locator is the precise location within that source
 - Free-text locator handles various formats (pages, timestamps, chapters)
 - Simple and flexible
 
 **Alternatives Considered:**
+
 - Structured locator (type + value) → Over-engineered for MVP
 - Combined source+locator field → Harder to query by source
 - No locator → Loses precision of citation
@@ -222,6 +234,7 @@ richText({
 ```
 
 **Rationale:**
+
 - CSL JSON citation style types for compatibility with Zotero, Mendeley, etc.
 - Different source types trigger conditional fields (accessedDate, publicationPlace, edition)
 - Required field with default ensures consistency
@@ -238,6 +251,7 @@ richText({
 ```
 
 **Rationale:**
+
 - Sources may have multiple files (different editions, supplements, appendices)
 - `hasMany: true` enables uploading multiple PDFs per source
 - Users may have PDFs of articles, speeches, etc.
@@ -271,6 +285,7 @@ richText({
 ```
 
 **Rationale:**
+
 - Sources often have multiple contributors with different roles
 - Polymorphic entity relationship handles both persons and organizations
 - Role field enables proper attribution ("Edited by X", "Translated by Y")
@@ -287,11 +302,13 @@ richText({
 ```
 
 **MVP Decision:**
+
 - **Text field** instead of organization relationship
 - Reduces friction - no need to create Organization for every publisher
 - Can migrate to relationship later if needed
 
 **Rationale:**
+
 - Most publishers are one-time mentions ("Oxford University Press", "Random House")
 - Creating Organization entries for all publishers is overhead
 - Text field sufficient for citation generation
@@ -302,6 +319,7 @@ richText({
 **MVP Decision:** Removed self-referencing `isPartOf` field.
 
 **Rationale:**
+
 - Adds complexity for uncertain value in MVP
 - Can be modeled via `publicationContext.containerTitle` for most cases
 - Can add later if hierarchical source management becomes important
@@ -341,11 +359,13 @@ richText({
 ```
 
 **MVP Changes:**
+
 - **No condition** - Always visible (user decides when to fill it)
 - **Single `page` field** - Handles ranges and roman numerals as free text ("123-145", "xii-xv")
 - Removed `pageStart`/`pageEnd` - Free text is more flexible
 
 **Rationale:**
+
 - Essential metadata for scholarly articles
 - Enables generation of proper citations (APA, MLA, Chicago)
 - Free-text pages handle edge cases (roman numerals, supplement pages)
@@ -354,21 +374,25 @@ richText({
 **2.7 ~~Public Pages with SEO~~ — Simplified to ResourceId URLs**
 
 **MVP Decision:**
+
 - **No slug field** - Use resourceId instead (`/i/source/SRC-abc123`)
 - **No seoTab** - Deferred SEO optimization
 
 **Rationale:**
+
 - Slug generation is complex for bibliographic sources (long titles, special characters)
 - ResourceId-based URLs are consistent and collision-free
 - Can add slug later if SEO becomes important
 - `/i/source/SRC-123` pattern clearly indicates "item by ID" URLs
 
 **URL Pattern:**
+
 - Quotes: `/locale/i/quote/QUOT-abc123`
 - Sources: `/locale/i/source/SRC-def456`
 - `/i/` = "item" (ID-based reference page)
 
 **Alternatives Considered:**
+
 - Auto-generate slugs from title → Too complex, many edge cases
 - Manual slugs → Extra overhead, not worth it for reference pages
 
@@ -385,6 +409,7 @@ richText({
 **Alternatives Considered:**
 
 **Single "Quotations" collection with embedded source:**
+
 ```typescript
 {
   quote: "...",
@@ -396,12 +421,14 @@ richText({
 }
 ```
 ❌ Problems:
+
 - Source duplication (same book referenced 10 times = 10 copies)
 - No source-focused pages
 - Harder to update source metadata
 - Can't list "all sources" independently
 
 **Quotes only, no Sources:**
+
 ```typescript
 {
   quote: "...",
@@ -411,6 +438,7 @@ richText({
 }
 ```
 ❌ Problems:
+
 - Even worse duplication
 - No structured source data
 - Can't link to source material
@@ -450,6 +478,7 @@ richText({
 ```
 
 **Rationale:**
+
 - **accessedDate** - Required for web citations (content changes over time)
 - **publicationPlace** - Standard in book citations ("Oslo: Universitetsforlaget")
 - **edition** - Critical for books (1st vs 2nd edition can have major differences)
@@ -476,6 +505,7 @@ richText({
 ```
 
 **Rationale:**
+
 - Academic sources often have multiple identifiers (ISBN + DOI)
 - Type + value pattern enables proper citation formatting
 - Extensible with "other" option for edge cases
@@ -615,6 +645,7 @@ richText({
 The **Quotes** collection aligns closely with [`schema.org/Quotation`](https://schema.org/Quotation):
 
 **Current mapping:**
+
 - `quote` → `quotation.text`
 - `authors` → `quotation.creator` (Person or Organization)
 - `source` → `quotation.isBasedOn` (CreativeWork)
@@ -622,6 +653,7 @@ The **Quotes** collection aligns closely with [`schema.org/Quotation`](https://s
 - `dateSpoken` (proposed) → `quotation.dateCreated`
 
 **Language handling:**
+
 - ❌ **Not needed**: CMS already handles localization via Payload's built-in i18n
 - ✅ **Alternative**: Use Payload's locale context for schema.org `inLanguage` in frontend
 
@@ -630,6 +662,7 @@ The **Quotes** collection aligns closely with [`schema.org/Quotation`](https://s
 The **Sources** collection maps to various [`schema.org/CreativeWork`](https://schema.org/CreativeWork) subtypes:
 
 **Type mapping:**
+
 - `book` → [`schema.org/Book`](https://schema.org/Book)
 - `article` → [`schema.org/Article`](https://schema.org/Article) or [`schema.org/ScholarlyArticle`](https://schema.org/ScholarlyArticle)
 - `speech` → [`schema.org/SpeechEvent`](https://schema.org/SpeechEvent)
@@ -637,6 +670,7 @@ The **Sources** collection maps to various [`schema.org/CreativeWork`](https://s
 - `website` → [`schema.org/WebPage`](https://schema.org/WebPage)
 
 **Current mapping:**
+
 - `title` → `name`
 - `authors` → `author` / `creator`
 - `publishedDate` → `datePublished`
@@ -702,11 +736,13 @@ The **Sources** collection maps to various [`schema.org/CreativeWork`](https://s
    Maps to: `schema.org/bookEdition`
 
 **Decision for MVP:**
+
 - ✅ Include: `publisher`, `isPartOf` (self-reference), `publicationContext`
 - ⏸️ Defer: `edition` (can add later if needed)
 - ❌ Not needed: `language` (CMS handles via localization)
 
 **Rationale:**
+
 - `publisher` is essential for proper citation
 - `isPartOf` enables hierarchical sources (articles in journals, chapters in books)
 - `publicationContext` enables academic citation formats (APA, MLA, Chicago)

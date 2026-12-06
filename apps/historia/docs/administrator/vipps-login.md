@@ -7,11 +7,13 @@
 **Vipps Login** allows users to authenticate using their Vipps/MobilePay account instead of email and password. When users log in with Vipps, Historia receives verified personal information directly from the Norwegian national registry (Folkeregisteret), creating or updating their user profile with authoritative data.
 
 **Who should read this:**
+
 - User administrators managing user accounts and permissions
 - Support staff helping users with login and profile issues
 - System administrators responsible for authentication and user data
 
 **Key difference from Vipps Commerce:**
+
 - **Vipps Login:** Authentication-focused, no payment required, instant profile update
 - **Vipps Commerce:** Payment-focused, updates profile during checkout (see [Vipps Commerce Guide](vipps-commerce.md))
 
@@ -41,6 +43,7 @@ When Vipps sends user data, Historia determines whether to create a new account 
 **Scenario:** User with `kari@example.no` already exists in Historia.
 
 **Process:**
+
 1. Vipps provides email: `kari@example.no`
 2. Historia finds existing user by email
 3. User profile is **updated** with latest Vipps data
@@ -54,6 +57,7 @@ When Vipps sends user data, Historia determines whether to create a new account 
 **Scenario:** User with `new@example.no` does not exist in Historia.
 
 **Process:**
+
 1. Vipps provides email: `new@example.no`
 2. Historia finds no matching user
 3. New user account is **created** with Vipps data
@@ -101,12 +105,14 @@ Every Vipps Login updates these user fields:
 **Example:**
 
 **Before Vipps Login:**
+
 ```
 given_name: "John"  (self-reported, name_verified: false)
 email: "john@example.no"  (self-reported, email_verified: false)
 ```
 
 **After Vipps Login:**
+
 ```
 given_name: "Jonathan"  (from Folkeregisteret, name_verified: true)
 email: "jonathan@example.no"  (from Vipps, email_verified: true)
@@ -143,28 +149,33 @@ Three boolean flags track verification status:
 #### Verified Data (Read-Only for Users)
 
 **Fields locked when verified:**
+
 - Name (all three components)
 - Email address
 - Phone number
 
 **What users see:**
+
 - Fields appear disabled/grayed out
 - Tooltip or message: "This field is verified and cannot be edited"
 - Users cannot type or change the value
 
 **How to update:**
+
 - Log in via Vipps again to refresh data
 - OR contact support for manual override (system-admin only)
 
 #### Self-Reported Data (Editable)
 
 **Fields that remain editable:**
+
 - Addresses (always editable, never verified via Vipps Login)
 - Profile picture
 - Preferences and settings
 - Any custom fields not provided by Vipps
 
 **What users see:**
+
 - Normal input fields
 - Can edit and save changes
 - No verification lock icon
@@ -204,10 +215,12 @@ Use filters for `name_verified`, `email_verified`, or `phone_number_verified`.
 **Why this is needed:**
 
 When users log in via Vipps for the first time, a new user account is created with:
+
 - Default role: `user`
 - **NO tenant/website access** (security by default)
 
 Until tenant access is assigned, users cannot:
+
 - Access content specific to a tenant
 - Perform actions within a tenant context
 - See tenant-specific data
@@ -240,11 +253,13 @@ User "Kari Nordmann" logs in via Vipps for the first time to register for a conf
 #### Scenario 1: User Cannot Log In After Email Change
 
 **Situation:**
+
 - User changed email address in their Vipps account
 - Now cannot log in to Historia with old email
 - Claims they're locked out of their account
 
 **Explanation:**
+
 - User matching uses email as the primary key
 - Changed email in Vipps = no match to old account
 - Vipps Login creates a **new account** with the new email
@@ -270,17 +285,20 @@ User "Kari Nordmann" logs in via Vipps for the first time to register for a conf
 4. User can continue using old account
 
 **Prevention:**
+
 - Educate users to update email in Historia first, then in Vipps
 - OR accept that email changes create new accounts (by design)
 
 #### Scenario 2: User's Name Is Locked and They Can't Edit It
 
 **Situation:**
+
 - User wants to update their name (e.g., nickname, preferred name)
 - Name fields are disabled/locked
 - Error: "This field is verified and cannot be edited"
 
 **Explanation:**
+
 - Name is verified from Vipps Login (`name_verified = true`)
 - Verified data is protected from editing (see [ADR 0003](../adr/0003-user-field-access-control.md))
 - Only system-admin can modify verified fields
@@ -288,11 +306,13 @@ User "Kari Nordmann" logs in via Vipps for the first time to register for a conf
 **Resolution:**
 
 **If legal name actually changed:**
+
 1. User must update name in Folkeregisteret first (official name change)
 2. Then log in via Vipps to refresh verified data
 3. Profile will automatically update with new legal name
 
 **If user wants to use preferred name/nickname:**
+
 1. Explain that verified name must match legal name for compliance
 2. Consider adding a separate "preferred_name" or "display_name" field (feature request)
 3. OR system-admin can unset `name_verified` flag (see Manual Override)
@@ -300,6 +320,7 @@ User "Kari Nordmann" logs in via Vipps for the first time to register for a conf
 #### Scenario 3: User Wants to Use Different Phone Number
 
 **Situation:**
+
 - User's phone number is verified from Vipps
 - User wants to use a different number in Historia
 - Phone field is locked
@@ -307,11 +328,13 @@ User "Kari Nordmann" logs in via Vipps for the first time to register for a conf
 **Resolution:**
 
 **Option A (Recommended):**
+
 1. Explain that verified phone number ensures accurate contact info
 2. Ask user to update phone in Vipps/MobilePay app first
 3. Then log in via Vipps again to refresh the number
 
 **Option B (System-admin override):**
+
 1. System-admin unsets `phone_number_verified` flag
 2. User can now edit phone number
 3. Phone is no longer verified (self-reported)
@@ -324,6 +347,7 @@ User "Kari Nordmann" logs in via Vipps for the first time to register for a conf
 **⚠️ System Admin Only**
 
 Only users with `system-admin` role can:
+
 - Change verification flags (`name_verified`, `email_verified`, `phone_number_verified`)
 - Edit verified data directly
 
@@ -345,6 +369,7 @@ Only users with `system-admin` role can:
 7. **Document the reason** (create a business event or add user note)
 
 **Example reason:**
+
 ```
 User legally changed name but cannot log in via Vipps to re-verify (technical issue). Verification flag unset to allow manual update. User instructed to re-verify when possible.
 ```
@@ -398,6 +423,7 @@ User legally changed name but cannot log in via Vipps to re-verify (technical is
 ### Why Re-verification Matters
 
 User data can become stale:
+
 - Legal name changes (marriage, legal process)
 - Email address changes
 - Phone number changes
@@ -445,6 +471,7 @@ Every Vipps Login creates a **Business Event**:
 **Event Type:** `user.verified`
 
 **Event Data:**
+
 ```json
 {
   "type": "user.verified",
@@ -473,6 +500,7 @@ To see when and how users were verified:
 4. Check `userId` to see events for a specific user
 
 **Use cases:**
+
 - **Audit trail:** Prove when data was verified
 - **Debugging:** Investigate login issues or data discrepancies
 - **Compliance:** Demonstrate GDPR compliance for data sources
@@ -504,6 +532,7 @@ When system-admins manually change verified data or flags, **create a business e
 ```
 
 **Why this matters:**
+
 - Creates audit trail for compliance
 - Explains rationale for future administrators
 - Tracks who made the change and when
@@ -514,6 +543,7 @@ When system-admins manually change verified data or flags, **create a business e
 ### Issue: User Cannot Log In with Vipps
 
 **Symptoms:**
+
 - User clicks "Logg inn med Vipps"
 - Redirected to Vipps but authentication fails
 - Error message or redirect loop
@@ -534,18 +564,21 @@ When system-admins manually change verified data or flags, **create a business e
    - Check if user's Vipps account is active
 
 **Common causes:**
+
 - Incorrect redirect URI configuration
 - Vipps client secret expired or incorrect
 - User's Vipps account suspended
 - Network/firewall blocking Vipps API
 
 **Resolution:**
+
 - Fix configuration issues in `.env` and Vipps Developer Portal
 - See [Vipps Login Setup Guide](../VIPPS_LOGIN_SETUP.md) for complete setup instructions
 
 ### Issue: User Data Not Updating After Login
 
 **Symptoms:**
+
 - User logs in via Vipps successfully
 - Profile shows old/incorrect data
 - Verification flags not set to `true`
@@ -565,11 +598,13 @@ When system-admins manually change verified data or flags, **create a business e
    - Check for database constraint violations
 
 **Common causes:**
+
 - `mapVippsUser` function not returning verification flags
 - Database update failed (permissions, constraints)
 - Vipps not providing expected fields (check payload from Vipps)
 
 **Resolution:**
+
 - Review and fix `mapVippsUser` configuration
 - Check database logs for errors
 - Manually trigger update if needed (system-admin)
@@ -577,10 +612,12 @@ When system-admins manually change verified data or flags, **create a business e
 ### Issue: Duplicate Accounts Created
 
 **Symptoms:**
+
 - User has two accounts with different emails
 - Old account and new account after email change
 
 **Explanation:**
+
 - This is **expected behavior** (see [ADR 0004](../adr/0004-trusted-identity-providers.md))
 - Email matching strategy creates new account if email changed in Vipps
 
@@ -604,12 +641,14 @@ When system-admins manually change verified data or flags, **create a business e
    - Verified data is now accurate
 
 **Prevention:**
+
 - Cannot prevent this with current architecture
 - Educate users about email change implications
 
 ### Issue: Verified Fields Locked But User Needs to Edit
 
 **Symptoms:**
+
 - User's legitimate data is incorrect in Vipps/Folkeregisteret
 - User cannot edit verified fields
 - Stuck in "locked" state
@@ -617,11 +656,13 @@ When system-admins manually change verified data or flags, **create a business e
 **Resolution:**
 
 **Short-term (System-admin override):**
+
 1. Unset verification flag (`name_verified`, `email_verified`, etc.)
 2. User can now edit the field
 3. Document reason for override
 
 **Long-term (Proper fix):**
+
 1. User must correct data in Vipps/Folkeregisteret/mobile carrier
 2. Then log in via Vipps again
 3. Data will be refreshed with correct values
@@ -661,9 +702,11 @@ User's legal name is "Kari" but Folkeregisteret shows "Karina" due to registry e
 ## Support Contacts
 
 For technical issues with Vipps Login:
+
 - **Vipps Support:** [Vipps Developer Support](https://developer.vippsmobilepay.com/)
 - **Historia Issues:** [GitHub Issues](https://github.com/losol/eventuras/issues)
 
 For questions about this guide:
+
 - Contact your system administrator
 - See [Contributing Guide](../../CONTRIBUTING.md) to propose documentation improvements

@@ -30,6 +30,7 @@ Without a dedicated Terms collection:
 ### Requirements
 
 **Content Management:**
+
 - Define terms with rich text definitions
 - Support multiple definitions per term (different contexts/meanings)
 - Short definitions for tooltips and previews
@@ -37,16 +38,19 @@ Without a dedicated Terms collection:
 - Related terms (semantic network)
 
 **Attribution:**
+
 - Link definitions to authoritative sources
 - Track which sources define each meaning
 - Support both cited and original definitions
 
 **Flexibility:**
+
 - Simple terms with one definition (e.g., "Database")
 - Complex terms with multiple meanings (e.g., "Kildekritikk" in history vs media studies)
 - Context-specific variations (historical periods, disciplines, regions)
 
 **Discoverability:**
+
 - Categorization by topic/discipline
 - Search and filtering
 - Public pages with SEO optimization
@@ -64,6 +68,7 @@ This flexibility allows editors to choose the most appropriate structure based o
 ### Versioning Strategy
 
 **Draft/publish workflow enabled:**
+
 - **Rationale:** Editors need to review and refine definitions before publication
 - **No full history:** Definitions are updated in place, not preserved as versions
 - **Configuration:**
@@ -262,6 +267,7 @@ export const Terms: CollectionConfig = {
 #### 1. Hybrid Structure (Nested + Flat)
 
 **Rationale:**
+
 - Editors choose the most appropriate structure based on semantic relationships
 - Nested definitions: Closely related meanings (nuances, historical evolution)
 - Flat entries: Distinct meanings requiring separate URLs and SEO
@@ -269,6 +275,7 @@ export const Terms: CollectionConfig = {
 **Examples:**
 
 **Nested approach** (closely related meanings):
+
 ```
 Entry: "Democracy"
 - context: (empty)
@@ -279,6 +286,7 @@ Entry: "Democracy"
 ```
 
 **Flat approach** (distinct contexts):
+
 ```
 Entry 1: "Kildekritikk (historical method)"
 - context: "historical method"
@@ -290,6 +298,7 @@ Entry 2: "Kildekritikk (media studies)"
 ```
 
 **Alternatives Considered:**
+
 - Only nested → Loses URL/SEO optimization for distinct meanings
 - Only flat → Verbose for terms with subtle variations
 - Separate collections → Unnecessarily complex
@@ -305,17 +314,20 @@ Entry 2: "Kildekritikk (media studies)"
 ```
 
 **Rationale:**
+
 - Multiple definitions per entry require a default for tooltips
 - Editor explicitly marks the most common/standard definition
 - Fallback: First definition if none marked as primary
 
 **Use Cases:**
+
 - Tooltips show primary definition
 - Search results display primary definition
 - Article inline glossary uses primary definition
 - Full term page shows all definitions
 
 **Alternatives Considered:**
+
 - Order-based (first = primary) → Less explicit, easy to mess up by reordering
 - Separate primary definition field → Duplication, harder to maintain
 
@@ -330,15 +342,18 @@ Entry 2: "Kildekritikk (media studies)"
 ```
 
 **Rationale:**
+
 - General terms don't need context ("Database", "Server")
 - Specialized terms benefit from explicit context ("Kildekritikk (historical method)")
 - Context becomes part of title and slug for SEO
 
 **Auto-Generated Title Pattern:**
+
 - No context: `"Democracy"` → slug: `democracy`
 - With context: `"Democracy (ancient Athens)"` → slug: `democracy-ancient-athens`
 
 **Alternatives Considered:**
+
 - Always require context → Verbose for simple terms
 - Context as enum → Too restrictive, disciplines vary widely
 - Context as relationship to Topics → Over-engineered, text is sufficient
@@ -355,12 +370,14 @@ Entry 2: "Kildekritikk (media studies)"
 ```
 
 **Rationale:**
+
 - Tooltips need concise text (rich text too complex)
 - Search results and previews need short summaries
 - Forces clarity (good definitions are concise)
 - 200 characters = ~30-40 words (sufficient for clarity)
 
 **Alternatives Considered:**
+
 - Auto-extract from rich text → Lexical extraction unreliable, may cut mid-sentence
 - Optional short definition → Tooltips would fail, editors might skip it
 - Longer limit → Defeats purpose of "short" definition
@@ -376,12 +393,14 @@ Entry 2: "Kildekritikk (media studies)"
 ```
 
 **Rationale:**
+
 - Enables fine-grained distinction within same context
 - Example: "Democracy (ancient Athens)" with variants: "direct democracy", "restricted suffrage"
 - Keeps related definitions grouped while maintaining distinctions
 - Optional (only needed for complex terms)
 
 **Alternatives Considered:**
+
 - Nested contexts → Too complex, harder to query
 - More specific field names → "period", "discipline" too restrictive
 - Free-form text → Maximum flexibility
@@ -389,11 +408,13 @@ Entry 2: "Kildekritikk (media studies)"
 #### 6. Sources Per Definition
 
 **Rationale:**
+
 - Each definition may have different authoritative sources
 - Academic rigor requires precise attribution
 - Enables citation generation for definitions
 
 **Example:**
+
 ```
 Term: "Kildekritikk"
 Definition 1 (historical method):
@@ -414,18 +435,21 @@ Definition 2 (media studies):
 ```
 
 **Rationale:**
+
 - Builds semantic web of concepts
 - "See also" navigation on term pages
 - Enables discovery of related concepts
 - Future: Visualize concept maps
 
 **Relationship Types (Future Enhancement):**
+
 - Broader term (BT)
 - Narrower term (NT)
 - Related term (RT)
 - Use for (UF) - synonyms that redirect
 
 **Alternatives Considered:**
+
 - Typed relationships → More complex, defer to future
 - Topics only → Too coarse-grained
 - Bidirectional relationship enforced → Too restrictive
@@ -448,6 +472,7 @@ Terms map to [`schema.org/DefinedTerm`](https://schema.org/DefinedTerm):
 ```
 
 **For multiple definitions:**
+
 - Emit primary definition in JSON-LD
 - Or emit as `DefinedTermSet` with multiple `DefinedTerm` entries
 
@@ -489,23 +514,27 @@ Terms map to [`schema.org/DefinedTerm`](https://schema.org/DefinedTerm):
 ## Future Enhancements (Out of Scope)
 
 **Typed Relationships:**
+
 - Broader/narrower term hierarchies
 - Synonym redirects (UF/USE)
 - Part-of relationships
 
 **Rich Features:**
+
 - Etymology and word origin
 - Historical usage examples
 - Pronunciation guides
 - Visual diagrams/illustrations
 
 **Integration:**
+
 - Inline glossary tooltips in richText
 - Auto-linking terms in articles
 - Glossary widget/sidebar
 - Export to SKOS/RDF
 
 **Visualization:**
+
 - Concept maps
 - Ontology browser
 - Term hierarchy trees
@@ -517,10 +546,12 @@ Terms map to [`schema.org/DefinedTerm`](https://schema.org/DefinedTerm):
 Single entry with sections for different meanings.
 
 **Pros:**
+
 - Simpler structure
 - All meanings in one place
 
 **Cons:**
+
 - Poor SEO (one URL for multiple concepts)
 - Complex frontend rendering
 - Harder to attribute sources per meaning
@@ -532,11 +563,13 @@ Single entry with sections for different meanings.
 Always create separate entries for different contexts.
 
 **Pros:**
+
 - Consistent structure
 - Easy to implement
 - Clear SEO optimization
 
 **Cons:**
+
 - Verbose for subtle variations
 - Hard to group related meanings
 - Duplication of metadata (synonyms, related terms)
@@ -548,11 +581,13 @@ Always create separate entries for different contexts.
 Explicit relationship types (broader/narrower/related) between definitions.
 
 **Pros:**
+
 - Formal ontology
 - Structured semantic network
 - SKOS compatibility
 
 **Cons:**
+
 - Complex for editors
 - Overhead for simple terms
 - May not match real-world usage

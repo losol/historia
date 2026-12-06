@@ -113,7 +113,7 @@ export default async function LessonPage({ params: paramsPromise }: Readonly<Arg
                 loading="eager"
               />
               {imageProps.caption && (
-                <div className="text-sm text-muted-foreground mt-2">
+                <div className="text-sm text-text-muted mt-2">
                   <RichText data={imageProps.caption} />
                 </div>
               )}
@@ -127,7 +127,7 @@ export default async function LessonPage({ params: paramsPromise }: Readonly<Arg
           </Heading.Group>
           {lesson.lead && <Lead>{lesson.lead}</Lead>}
           {lesson.durationMinutes ? (
-            <p className="text-sm text-muted-foreground">
+            <p className="text-sm text-text-muted">
               {formatDuration(lesson.durationMinutes, locale)}
             </p>
           ) : null}
