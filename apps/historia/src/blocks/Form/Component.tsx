@@ -130,11 +130,11 @@ export const FormBlock: React.FC<
   );
 
   return (
-    <div className="container lg:max-w-[48rem]">
+    <div className="container max-w-3xl">
       {enableIntro && introContent && !hasSubmitted && (
-        <RichText className="mb-8 lg:mb-12" data={introContent} enableGutter={false} />
+        <RichText className="mb-8" data={introContent} enableGutter={false} />
       )}
-      <div className="p-4 lg:p-6 border border-border rounded-[0.8rem]">
+      <div className="p-4 md:p-6 border border-border rounded-xl">
         <FormProvider {...formMethods}>
           {!isLoading && hasSubmitted && confirmationType === 'message' && (
             <RichText data={confirmationMessage} />
@@ -146,7 +146,7 @@ export const FormBlock: React.FC<
               Select) blocks the submit first, and those messages never render. */}
           {!hasSubmitted && (
             <form id={formID} noValidate onSubmit={handleSubmit(onSubmit)}>
-              <div className="mb-4 last:mb-0">
+              <div className="mb-4 space-y-6">
                 {formFromProps?.fields?.map((field, index) => {
                   const blockType = field.blockType as keyof typeof fields;
 
@@ -163,7 +163,7 @@ export const FormBlock: React.FC<
 
                   return (
                     // biome-ignore lint/suspicious/noArrayIndexKey: the field list is static for a given form, and FormFieldBlock has no id
-                    <div className="mb-6 last:mb-0" key={index}>
+                    <div key={index}>
                       <Field
                         form={formFromProps}
                         {...field}

@@ -35,7 +35,7 @@ export const Hero: React.FC<HeroProps> = ({ title, lead, image, contributors, pu
             loading="eager"
           />
           {imageProps.caption && (
-            <RichText data={imageProps.caption} className="text-xs mt-1 text-gray-300 mb-4" />
+            <RichText data={imageProps.caption} className="text-xs mt-1 text-text-muted mb-4" />
           )}
         </Box>
       )}

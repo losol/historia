@@ -128,7 +128,7 @@ export const ArchiveBlock: React.FC<
           )}
         </Section.Header>
         {description && (
-          <RichText className="ml-0 max-w-[48rem]" data={description} enableGutter={false} />
+          <RichText className="ml-0 max-w-3xl" data={description} enableGutter={false} />
         )}
         {docs.length > 0 && (
           <ol className={styles.numbered}>
@@ -187,7 +187,7 @@ export const ArchiveBlock: React.FC<
         </Section.Header>
       )}
       {description && (
-        <RichText className="ml-0 max-w-[48rem]" data={description} enableGutter={false} />
+        <RichText className="ml-0 max-w-3xl" data={description} enableGutter={false} />
       )}
       {relationTo && layout === 'featured' && lead && (
         <div className={styles.featured}>

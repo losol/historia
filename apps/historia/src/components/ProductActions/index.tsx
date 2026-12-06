@@ -46,7 +46,7 @@ export function ProductActions({ product, locale }: Readonly<ProductActionsProps
         <div className="flex items-center gap-3">
           <NumberField
             value={quantityInCart}
-            className="w-fit shrink-0"
+            className="shrink-0"
             variant="segmented"
             size="sm"
             minValue={0}

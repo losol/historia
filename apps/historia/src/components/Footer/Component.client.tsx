@@ -20,7 +20,7 @@ export const FooterClient: React.FC<FooterClientProps> = ({ navigation }) => {
 
   // The toggle hides itself unless visitors may switch, and does not depend on navigation.
   const themeToggle = (
-    <Box className="clear-both">
+    <Box>
       <ThemeToggle />
     </Box>
   );
