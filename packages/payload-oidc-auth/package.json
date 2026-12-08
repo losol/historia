@@ -34,7 +34,7 @@
     "@eventuras/typescript-config": "^1.1.1",
     "@eventuras/vite-config": "^0.5.0",
     "@types/node": "^24.12.0",
-    "@types/react": "^19.3.0",
+    "@types/react": "^19.3.3",
     "@types/uuid": "^11.0.0",
     "@typescript/typescript6": "^6.0.2",
     "payload": "3.94.2",
