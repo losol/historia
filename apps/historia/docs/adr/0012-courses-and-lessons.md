@@ -212,20 +212,27 @@ Done for open courses:
   one per lesson whichever course it was done in, so a lesson done in one course
   is done in every course that uses it; `course` records where it happened.
   Both have a unique index on the pair, and both are on the website's tenant.
-- **Only the website's admins read them through the API.** A member reads and
-  writes their own through the course pages' server actions
-  (`app/actions/courseProgress.ts`), which act for the user who is logged in and
+- **Only the website's admins read them through the API.** A member reads
+  their own with `GET /next/course-progress` and changes it through server
+  actions (`app/actions/courseProgress.ts`), both through
+  `lib/courses/readerProgress.ts`. It acts for the user who is logged in and
   never for one the browser names, and only on a published course of this
   website whose lessons are open, and a lesson that is in it.
 - **The pages stay the same for everyone.** The course page is built ahead,
-  so the progress is asked for from the browser and shown in three places: the
+  so the progress is read from the browser and shown in three places: the
   intro ("Start the course", then "Continue the course" to the first lesson not
   completed, with how many are done), a tick by each completed lesson in the
   syllabus, and "Mark as completed" under a lesson, with "Undo". A visitor gets
   a link to log in that comes back to the page.
 - **Opening a lesson enrols a signed-in reader** in the course, with `source:
-  self`. Completing the last lesson sets the enrolment's `completedAt`; undoing
-  one clears it again.
+  self`, but not in an editor's preview.
+- **An enrolment's `completedAt` follows the course as it is now:** set when
+  every lesson the reader can see in it is completed, cleared when one is not.
+  It is brought in line whenever the reader opens the course or a lesson in
+  it, and after every change, for every course of theirs on the website that
+  holds the lesson. A lesson added to a course after it was completed takes the
+  mark away; undo and redo gives a new date. Certificates (step 4) should be
+  issued from it when it is set, not read back later as a fixed record.
 - **Deleting cleans up.** The relationships are required, so the database cannot
   keep a row whose user, course or lesson is gone: a user takes their
   enrolments and progress with them, a course its enrolments (progress keeps the

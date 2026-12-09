@@ -6,27 +6,25 @@ import { Button } from '@eventuras/ratio-ui/core/Button';
 import { ProgressBar } from '@eventuras/ratio-ui/visuals/Progress';
 import { Link as RatioLink } from '@eventuras/ratio-ui-next';
 import { usePathname } from 'next/navigation';
-import {
-  type CourseProgress,
-  markLessonCompleted,
-  readCourseProgress,
-} from '@/app/actions/courseProgress';
+import { enrollInCourse, markLessonCompleted } from '@/app/actions/courseProgress';
 import { courseLabels } from '@/lib/courses/labels';
-import { progressSummary } from '@/lib/courses/progress';
+import { type CourseProgress, progressSummary } from '@/lib/courses/progress';
 import styles from './Course.module.css';
 
 /**
  * The reader's progress through a course, on its pages. The pages themselves
  * are the same for everyone and can be built ahead; the progress is the one
- * part that is the reader's own, so it is asked for from the browser, once per
- * page, and shown where it belongs: in the course's intro, as marks in the
- * syllabus, and under a lesson.
+ * part that is the reader's own, so it is read from the browser, once per page,
+ * and shown where it belongs: in the course's intro, as marks in the syllabus,
+ * and under a lesson.
  */
+
+/** Null while loading; `error` when it could not be read, which shows as nothing. */
+type ProgressState = CourseProgress | { error: true } | null;
 
 type ProgressContextValue = {
   locale: string;
-  /** Null until the server has answered. */
-  progress: CourseProgress | null;
+  progress: ProgressState;
   completed: ReadonlySet<string>;
   saving: boolean;
   failed: boolean;
@@ -36,6 +34,12 @@ type ProgressContextValue = {
 const ProgressContext = createContext<ProgressContextValue | null>(null);
 
 const NONE: ReadonlySet<string> = new Set();
+
+const isSignedOut = (progress: ProgressState) =>
+  progress !== null && 'signedIn' in progress && !progress.signedIn;
+
+const completedOf = (progress: ProgressState): ReadonlySet<string> =>
+  progress && 'completed' in progress ? new Set(progress.completed) : NONE;
 
 export function CourseProgressProvider({
   courseResourceId,
@@ -49,23 +53,29 @@ export function CourseProgressProvider({
   enroll?: boolean;
   children: React.ReactNode;
 }>) {
-  const [progress, setProgress] = useState<CourseProgress | null>(null);
+  const [progress, setProgress] = useState<ProgressState>(null);
   const [saving, startSaving] = useTransition();
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
-    let current = true;
-    readCourseProgress(courseResourceId, locale, { enroll })
-      .then((result) => {
-        if (current) setProgress(result);
+    const controller = new AbortController();
+    const query = new URLSearchParams({ course: courseResourceId, locale });
+    fetch(`/next/course-progress?${query}`, {
+      signal: controller.signal,
+      credentials: 'same-origin',
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        return response.json() as Promise<CourseProgress>;
       })
-      // Without an answer the pages read as they do for a visitor.
+      .then((result) => {
+        setProgress(result);
+        if (enroll && 'completed' in result) void enrollInCourse(courseResourceId, locale);
+      })
       .catch(() => {
-        if (current) setProgress({ signedIn: false });
+        if (!controller.signal.aborted) setProgress({ error: true });
       });
-    return () => {
-      current = false;
-    };
+    return () => controller.abort();
   }, [courseResourceId, locale, enroll]);
 
   const setCompleted = useCallback(
@@ -73,9 +83,14 @@ export function CourseProgressProvider({
       setFailed(false);
       startSaving(async () => {
         try {
-          setProgress(
-            await markLessonCompleted(courseResourceId, lessonResourceId, locale, completed),
+          const result = await markLessonCompleted(
+            courseResourceId,
+            lessonResourceId,
+            locale,
+            completed,
           );
+          if ('unavailable' in result) setFailed(true);
+          else setProgress(result);
         } catch {
           setFailed(true);
         }
@@ -84,10 +99,10 @@ export function CourseProgressProvider({
     [courseResourceId, locale],
   );
 
-  const completed = progress && 'completed' in progress ? new Set(progress.completed) : NONE;
-
   return (
-    <ProgressContext.Provider value={{ locale, progress, completed, saving, failed, setCompleted }}>
+    <ProgressContext.Provider
+      value={{ locale, progress, completed: completedOf(progress), saving, failed, setCompleted }}
+    >
       {children}
     </ProgressContext.Provider>
   );
@@ -118,9 +133,8 @@ export function CourseProgressIntro({
 
   const t = courseLabels(locale);
   const progress = context?.progress ?? null;
-  const completed = context?.completed ?? NONE;
-  const tracking = progress?.signedIn === true && 'completed' in progress;
-  const summary = progressSummary(steps, completed);
+  const summary = progressSummary(steps, context?.completed ?? NONE);
+  const tracking = progress !== null && 'completed' in progress;
   const started = tracking && summary.done > 0;
 
   return (
@@ -138,7 +152,7 @@ export function CourseProgressIntro({
             {summary.complete ? t.startAgain : t.start}
           </RatioLink>
         )}
-        {progress?.signedIn === false && (
+        {isSignedOut(progress) && (
           <a href={loginHref} className={styles.signIn}>
             {t.signInToSave}
           </a>
@@ -169,20 +183,25 @@ export function StepCompletedMark({ resourceId }: Readonly<{ resourceId: string 
   return (
     <span className={styles.check}>
       <span aria-hidden="true">✓</span>
-      <span className={styles.visuallyHidden}>{courseLabels(context.locale).completedMark}</span>
+      <span className="sr-only">{courseLabels(context.locale).completedMark}</span>
     </span>
   );
 }
 
-/** Under a lesson: mark it completed, or ask a visitor to log in to keep their progress. */
+/**
+ * Under a lesson: mark it completed, or ask a visitor to log in to keep their
+ * progress. One button that changes its words, so it keeps the focus when
+ * pressed, and a status line that is always there, so what it says is read out.
+ */
 export function LessonCompletion({ resourceId }: Readonly<{ resourceId: string }>) {
   const context = useProgress();
   const loginHref = useLoginHref();
-  if (!context?.progress) return <div className={styles.completion} />;
+  const progress = context?.progress ?? null;
+  if (!context || progress === null || 'error' in progress || 'unavailable' in progress) {
+    return <div className={styles.completion} />;
+  }
 
   const t = courseLabels(context.locale);
-  const { progress, completed, saving, failed, setCompleted } = context;
-
   if (!progress.signedIn) {
     return (
       <div className={styles.completion}>
@@ -192,31 +211,30 @@ export function LessonCompletion({ resourceId }: Readonly<{ resourceId: string }
       </div>
     );
   }
-  if (!('completed' in progress)) return null;
 
+  const { completed, saving, failed, setCompleted } = context;
   const done = completed.has(resourceId);
+
   return (
     <div className={styles.completion}>
-      {done ? (
-        <>
-          <p className={styles.completed} role="status">
+      <Button
+        variant={done ? 'outline' : 'primary'}
+        aria-busy={saving}
+        onClick={() => {
+          if (saving) return;
+          setCompleted(resourceId, !done);
+        }}
+      >
+        {done ? t.undoCompleted : t.markCompleted}
+      </Button>
+      <p className={styles.completed} role="status">
+        {done ? (
+          <>
             <span aria-hidden="true">✓ </span>
             {t.lessonCompleted}
-          </p>
-          <Button
-            variant="text"
-            size="sm"
-            loading={saving}
-            onClick={() => setCompleted(resourceId, false)}
-          >
-            {t.undoCompleted}
-          </Button>
-        </>
-      ) : (
-        <Button variant="primary" loading={saving} onClick={() => setCompleted(resourceId, true)}>
-          {t.markCompleted}
-        </Button>
-      )}
+          </>
+        ) : null}
+      </p>
       {failed && (
         <p className={styles.failed} role="alert">
           {t.saveFailed}

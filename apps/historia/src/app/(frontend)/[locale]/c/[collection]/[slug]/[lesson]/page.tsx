@@ -89,7 +89,7 @@ export default async function LessonPage({ params: paramsPromise }: Readonly<Arg
 
   return (
     <Container>
-      <CourseProgressProvider courseResourceId={course.resourceId} locale={locale} enroll>
+      <CourseProgressProvider courseResourceId={course.resourceId} locale={locale} enroll={!draft}>
         <Story as="article" className="px-3">
           {draft && <LivePreviewListener />}
 

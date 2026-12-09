@@ -17,6 +17,7 @@ import { LivePreviewListener } from '@/components/LivePreviewListener';
 import { PayloadRedirects } from '@/components/PayloadRedirects';
 import { ProductActions } from '@/components/ProductActions';
 import RichText from '@/components/RichText';
+import { lessonsOpen } from '@/lib/courses/queries';
 import { generateMeta } from '@/lib/seo';
 import { siteWhere } from '@/lib/siteWhere';
 import { getCurrentWebsite, getCurrentWebsiteId } from '@/lib/website';
@@ -204,7 +205,7 @@ export default async function Page({ params: paramsPromise }: Readonly<Args>) {
 
   return (
     <Container>
-      {course?.resourceId ? (
+      {course?.resourceId && lessonsOpen(course, draft) ? (
         <CourseProgressProvider courseResourceId={course.resourceId} locale={locale}>
           {story}
         </CourseProgressProvider>

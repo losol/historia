@@ -14,13 +14,10 @@ const deleteWhere =
   (targets: ReadonlyArray<{ collection: 'enrollments' | 'progress'; field: string }>) =>
   (): CollectionBeforeDeleteHook =>
   async ({ id, req }) => {
+    // One statement each, in the delete's own transaction. Neither collection
+    // has hooks or versions, so nothing is skipped by going to the database.
     for (const { collection, field } of targets) {
-      await req.payload.delete({
-        collection,
-        where: { [field]: { equals: id } },
-        overrideAccess: true,
-        req,
-      });
+      await req.payload.db.deleteMany({ collection, where: { [field]: { equals: id } }, req });
     }
   };
 
