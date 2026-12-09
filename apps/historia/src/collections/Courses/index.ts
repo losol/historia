@@ -18,6 +18,7 @@ import { slugField } from '@/fields/slug';
 import { storyField } from '@/fields/story';
 import { title } from '@/fields/title';
 import { topics } from '@/fields/topics';
+import { deleteEnrollmentsOfCourse } from '@/hooks/deleteLearningRecords';
 import { revalidateSitemap, revalidateSitemapAfterDelete } from '@/hooks/revalidateSitemap';
 import { generatePreviewPath } from '@/utilities/generatePreviewPath';
 import { syllabus } from './fields/syllabus';
@@ -118,6 +119,7 @@ export const Courses: CollectionConfig = {
   hooks: {
     afterChange: [revalidateSitemap],
     afterDelete: [revalidateSitemapAfterDelete],
+    beforeDelete: [deleteEnrollmentsOfCourse()],
   },
   versions: {
     drafts: {

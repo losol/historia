@@ -18,6 +18,7 @@ import { BusinessEvents } from './collections/BusinessEvents';
 import { Carts } from './collections/Carts';
 import { Cases } from './collections/Cases';
 import { Courses } from './collections/Courses';
+import { Enrollments } from './collections/Enrollments';
 import { Happenings } from './collections/Happenings';
 import { Instructions } from './collections/Instructions';
 import { Lessons } from './collections/Lessons';
@@ -31,6 +32,7 @@ import { Pages } from './collections/Pages';
 import { Persons } from './collections/Persons';
 import { Places } from './collections/Places';
 import { Products } from './collections/Products';
+import { Progress } from './collections/Progress';
 import { Quotes } from './collections/Quotes';
 import { Shipments } from './collections/Shipments';
 import { Sources } from './collections/Sources';
@@ -201,6 +203,7 @@ export default buildConfig({
     Carts,
     Cases,
     Courses,
+    Enrollments,
     Happenings,
     Instructions,
     Lessons,
@@ -214,6 +217,7 @@ export default buildConfig({
     Persons,
     Places,
     Products,
+    Progress,
     Quotes,
     Shipments,
     Sources,

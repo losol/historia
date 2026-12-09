@@ -4,6 +4,7 @@ import type { CollectionConfig } from 'payload';
 import { adminsFieldLevel } from '../../access/admins';
 import { isSystemAdmin, systemAdminsFieldLevel } from '../../access/isSystemAdmin';
 import { addressFields } from '../../fields/address';
+import { deleteLearningRecordsOfUser } from '../../hooks/deleteLearningRecords';
 import { adminPanelAccess } from './access/adminPanel';
 import { createAccess } from './access/create';
 import { globalRolesCreateAccess, globalRolesUpdateAccess } from './access/globalRoles';
@@ -247,6 +248,7 @@ export const Users: CollectionConfig = {
   timestamps: true,
   hooks: {
     afterLogin: [setCookieBasedOnDomain],
+    beforeDelete: [deleteLearningRecordsOfUser()],
     beforeOperation: [
       refusePasswordLogin,
       ({ args, operation }) => {

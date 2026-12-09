@@ -1,5 +1,4 @@
 import { Heading } from '@eventuras/ratio-ui/core/Heading';
-import { Link as RatioLink } from '@eventuras/ratio-ui-next';
 import Link from 'next/link';
 import { courseLabels, formatDuration } from '@/lib/courses/labels';
 import { courseOutline, lessonsOpen } from '@/lib/courses/queries';
@@ -7,6 +6,9 @@ import { type CourseStep, courseDuration } from '@/lib/courses/syllabus';
 import { getCourseUrl, getLessonUrl } from '@/lib/courses/urls';
 import type { Course } from '@/payload-types';
 import styles from './Course.module.css';
+import { CourseProgressIntro, StepCompletedMark } from './CourseProgress';
+
+export { CourseProgressProvider, LessonCompletion } from './CourseProgress';
 
 type CourseProps = {
   course: Course;
@@ -28,18 +30,21 @@ export async function CourseIntro({ course, locale, draft }: Readonly<CourseProp
   const facts = [t.lessons(steps.length), minutes ? formatDuration(minutes, locale) : null]
     .filter(Boolean)
     .join(' · ');
-  const first = steps[0];
 
   return (
     <div className={styles.intro}>
+      <p className={styles.facts}>{facts}</p>
       {lessonsOpen(course, draft) ? (
-        <RatioLink href={getLessonUrl(locale, course, first)} variant="button-primary">
-          {t.start}
-        </RatioLink>
+        <CourseProgressIntro
+          steps={steps.map((step) => ({
+            resourceId: step.resourceId,
+            href: getLessonUrl(locale, course, step),
+          }))}
+          locale={locale}
+        />
       ) : (
         <p className={styles.facts}>{t.enrolledOnly}</p>
       )}
-      <p className={styles.facts}>{facts}</p>
     </div>
   );
 }
@@ -98,6 +103,7 @@ function SyllabusStep({
       ) : (
         <span className={styles.stepTitle}>{step.title}</span>
       )}
+      {href ? <StepCompletedMark resourceId={step.resourceId} /> : null}
       {step.durationMinutes ? (
         <span className={styles.duration}>{formatDuration(step.durationMinutes, locale)}</span>
       ) : null}

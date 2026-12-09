@@ -9,7 +9,7 @@ import type { Metadata } from 'next';
 import { draftMode } from 'next/headers';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { RenderBlocks } from '@/blocks/RenderBlocks';
-import { LessonPager } from '@/components/Course';
+import { CourseProgressProvider, LessonCompletion, LessonPager } from '@/components/Course';
 import { LivePreviewListener } from '@/components/LivePreviewListener';
 import RichText from '@/components/RichText';
 import { courseLabels, formatDuration } from '@/lib/courses/labels';
@@ -89,55 +89,58 @@ export default async function LessonPage({ params: paramsPromise }: Readonly<Arg
 
   return (
     <Container>
-      <Story as="article" className="px-3">
-        {draft && <LivePreviewListener />}
+      <CourseProgressProvider courseResourceId={course.resourceId} locale={locale} enroll>
+        <Story as="article" className="px-3">
+          {draft && <LivePreviewListener />}
 
-        <nav className="mb-4" aria-label={t.breadcrumbs}>
-          <Breadcrumbs LinkComponent={Link}>
-            <Breadcrumb href={`/${locale}/c/${collectionName}`}>
-              {collectionName.charAt(0).toUpperCase() + collectionName.slice(1)}
-            </Breadcrumb>
-            <Breadcrumb href={getCourseUrl(locale, course)}>{course.title}</Breadcrumb>
-            <Breadcrumb>{lesson.title}</Breadcrumb>
-          </Breadcrumbs>
-        </nav>
+          <nav className="mb-4" aria-label={t.breadcrumbs}>
+            <Breadcrumbs LinkComponent={Link}>
+              <Breadcrumb href={`/${locale}/c/${collectionName}`}>
+                {collectionName.charAt(0).toUpperCase() + collectionName.slice(1)}
+              </Breadcrumb>
+              <Breadcrumb href={getCourseUrl(locale, course)}>{course.title}</Breadcrumb>
+              <Breadcrumb>{lesson.title}</Breadcrumb>
+            </Breadcrumbs>
+          </nav>
 
-        <StoryHeader>
-          {imageProps?.url && (
-            <>
-              <Image
-                src={imageProps.url}
-                alt={imageProps.alt || lesson.title || ''}
-                width={imageProps.width}
-                height={imageProps.height}
-                loading="eager"
-              />
-              {imageProps.caption && (
-                <div className="text-sm text-text-muted mt-2">
-                  <RichText data={imageProps.caption} />
-                </div>
-              )}
-            </>
-          )}
-          <Heading.Group>
-            <Heading.Eyebrow>{eyebrow}</Heading.Eyebrow>
-            <Heading as="h1" className="mt-0">
-              {lesson.title}
-            </Heading>
-          </Heading.Group>
-          {lesson.lead && <Lead>{lesson.lead}</Lead>}
-          {lesson.durationMinutes ? (
-            <p className="text-sm text-text-muted">
-              {formatDuration(lesson.durationMinutes, locale)}
-            </p>
-          ) : null}
-        </StoryHeader>
+          <StoryHeader>
+            {imageProps?.url && (
+              <>
+                <Image
+                  src={imageProps.url}
+                  alt={imageProps.alt || lesson.title || ''}
+                  width={imageProps.width}
+                  height={imageProps.height}
+                  loading="eager"
+                />
+                {imageProps.caption && (
+                  <div className="text-sm text-text-muted mt-2">
+                    <RichText data={imageProps.caption} />
+                  </div>
+                )}
+              </>
+            )}
+            <Heading.Group>
+              <Heading.Eyebrow>{eyebrow}</Heading.Eyebrow>
+              <Heading as="h1" className="mt-0">
+                {lesson.title}
+              </Heading>
+            </Heading.Group>
+            {lesson.lead && <Lead>{lesson.lead}</Lead>}
+            {lesson.durationMinutes ? (
+              <p className="text-sm text-text-muted">
+                {formatDuration(lesson.durationMinutes, locale)}
+              </p>
+            ) : null}
+          </StoryHeader>
 
-        <StoryBody>
-          {lesson.story ? <RenderBlocks blocks={lesson.story} locale={locale} /> : null}
-          <LessonPager course={course} previous={previous} next={next} locale={locale} />
-        </StoryBody>
-      </Story>
+          <StoryBody>
+            {lesson.story ? <RenderBlocks blocks={lesson.story} locale={locale} /> : null}
+            <LessonCompletion resourceId={current.resourceId} />
+            <LessonPager course={course} previous={previous} next={next} locale={locale} />
+          </StoryBody>
+        </Story>
+      </CourseProgressProvider>
     </Container>
   );
 }

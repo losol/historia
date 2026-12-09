@@ -5,8 +5,10 @@
 Accepted for the data model: the two collections are registered in the Payload
 config, with the migration `20261115_202548_courses_and_lessons`. They are in
 the admin and the API, and on the site under `/{locale}/c/kurs` (see "1. Open
-courses"). Everything after "The road from here" is a plan, not a decision,
-except what that step records as done.
+courses"). Enrolment and progress are registered too, with the migration
+`20261209_222613_course_progress` (see "2. Members and progress"). Everything
+after "The road from here" is a plan, not a decision, except what a step records
+as done.
 
 ## Context
 
@@ -25,8 +27,9 @@ What is already here:
   `externalEvent`, which ties a document here to an event there by uuid.
 - Commerce: products, orders and Vipps.
 
-What is not here: enrolment, progress, tests and certificates. When this was
-written there was no frontend for courses either; step 1 below added it.
+What was not here: enrolment, progress, tests and certificates. When this was
+written there was no frontend for courses either; step 1 below added it, and
+step 2 enrolment and progress for open courses.
 
 ## Principles
 
@@ -200,21 +203,42 @@ publishing help (item 1 above), which waits for open question 1.
 
 ### 2. Members and progress
 
-A login link with `returnTo`. Two collections:
+Done for open courses:
 
-- `enrollments`: user, course, `source` (`self`, `eventuras`, `order`,
-  `manual`), enrolled and completed dates. "Start the course" makes one for a
-  public course. It is what "My courses" lists and what access checks read.
-- `progress`: one row per user and lesson, with when it was completed and, for a
-  test, the score and the number of attempts. Keyed by lesson, with the course
-  as context only, so a lesson finished in one course is finished in every
-  course that uses it. Shaped so each change can also be sent as an xAPI
-  statement (actor, verb, object, timestamp) if a record store is ever wanted;
-  the rows are what the pages read.
+- **Two collections, `enrollments` and `progress`**, with the migration
+  `20261209_222613_course_progress`. An enrolment is a user and a course, with
+  `source` (`self`, `eventuras`, `order`, `manual`), when they enrolled and when
+  they completed it. A progress row is a user and a lesson they have completed,
+  one per lesson whichever course it was done in, so a lesson done in one course
+  is done in every course that uses it; `course` records where it happened.
+  Both have a unique index on the pair, and both are on the website's tenant.
+- **Only the website's admins read them through the API.** A member reads and
+  writes their own through the course pages' server actions
+  (`app/actions/courseProgress.ts`), which act for the user who is logged in and
+  never for one the browser names, and only on a published course of this
+  website whose lessons are open, and a lesson that is in it.
+- **The pages stay the same for everyone.** The course page is built ahead,
+  so the progress is asked for from the browser and shown in three places: the
+  intro ("Start the course", then "Continue the course" to the first lesson not
+  completed, with how many are done), a tick by each completed lesson in the
+  syllabus, and "Mark as completed" under a lesson, with "Undo". A visitor gets
+  a link to log in that comes back to the page.
+- **Opening a lesson enrols a signed-in reader** in the course, with `source:
+  self`. Completing the last lesson sets the enrolment's `completedAt`; undoing
+  one clears it again.
+- **Deleting cleans up.** The relationships are required, so the database cannot
+  keep a row whose user, course or lesson is gone: a user takes their
+  enrolments and progress with them, a course its enrolments (progress keeps the
+  lesson, without the course), and a lesson the progress on it.
 
-Both hold personal data about named professionals: readable by the person
-themself and by admins of the website, never by other members, and deleted with
-the user.
+Not done: a page that lists a member's courses ("My courses"), and scores and
+attempts on a progress row, which come with tests in step 3. A course for
+enrolled participants keeps no progress until step 4 opens its lessons.
+
+Progress is still shaped so each change could be sent as an xAPI statement
+(actor, verb, object, timestamp) if a record store is ever wanted. Both
+collections hold personal data about named professionals: readable by the
+person themself and by admins of the website, never by other members.
 
 ### 3. Checks and completion
 

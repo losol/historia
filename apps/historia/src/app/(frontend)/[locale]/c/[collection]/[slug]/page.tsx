@@ -12,7 +12,7 @@ import { notFound, permanentRedirect, redirect } from 'next/navigation';
 import { type CollectionSlug, getPayload } from 'payload';
 import { RenderBlocks } from '@/blocks/RenderBlocks';
 import { Byline } from '@/components/Byline';
-import { CourseIntro, CourseSyllabus } from '@/components/Course';
+import { CourseIntro, CourseProgressProvider, CourseSyllabus } from '@/components/Course';
 import { LivePreviewListener } from '@/components/LivePreviewListener';
 import { PayloadRedirects } from '@/components/PayloadRedirects';
 import { ProductActions } from '@/components/ProductActions';
@@ -156,51 +156,61 @@ export default async function Page({ params: paramsPromise }: Readonly<Args>) {
   const imageFormat = isProduct ? 'square' : 'landscape';
   const imageProps = hasImage ? getImageProps(document.image, imageFormat) : null;
 
+  const story = (
+    <Story as="article" className="px-3">
+      <PayloadRedirects
+        disableNotFound
+        url={`/${locale}/c/${localizedCollectionName}/${combinedSlug}`}
+      />
+
+      {draft && <LivePreviewListener />}
+
+      <StoryHeader>
+        {imageProps?.url && (
+          <>
+            <Image
+              src={imageProps.url}
+              alt={imageProps.alt || titleToUse || ''}
+              width={imageProps.width}
+              height={imageProps.height}
+              loading="eager"
+            />
+            {imageProps.caption && (
+              <div className="text-sm text-text-muted mt-2">
+                <RichText data={imageProps.caption} />
+              </div>
+            )}
+          </>
+        )}
+        <Heading as="h1">{titleToUse}</Heading>
+        {hasLead && <Lead>{document.lead}</Lead>}
+        {'contributors' in document && (
+          <Byline contributors={document.contributors} locale={locale} />
+        )}
+        {course && <CourseIntro course={course} locale={locale} draft={draft} />}
+      </StoryHeader>
+
+      <StoryBody>
+        {isProduct && <ProductActions product={document as Product} locale={locale} />}
+
+        {'content' in document && document.content ? <RichText data={document.content} /> : null}
+        {'story' in document && document.story ? (
+          <RenderBlocks blocks={document.story} locale={locale} />
+        ) : null}
+        {course && <CourseSyllabus course={course} locale={locale} draft={draft} />}
+      </StoryBody>
+    </Story>
+  );
+
   return (
     <Container>
-      <Story as="article" className="px-3">
-        <PayloadRedirects
-          disableNotFound
-          url={`/${locale}/c/${localizedCollectionName}/${combinedSlug}`}
-        />
-
-        {draft && <LivePreviewListener />}
-
-        <StoryHeader>
-          {imageProps?.url && (
-            <>
-              <Image
-                src={imageProps.url}
-                alt={imageProps.alt || titleToUse || ''}
-                width={imageProps.width}
-                height={imageProps.height}
-                loading="eager"
-              />
-              {imageProps.caption && (
-                <div className="text-sm text-text-muted mt-2">
-                  <RichText data={imageProps.caption} />
-                </div>
-              )}
-            </>
-          )}
-          <Heading as="h1">{titleToUse}</Heading>
-          {hasLead && <Lead>{document.lead}</Lead>}
-          {'contributors' in document && (
-            <Byline contributors={document.contributors} locale={locale} />
-          )}
-          {course && <CourseIntro course={course} locale={locale} draft={draft} />}
-        </StoryHeader>
-
-        <StoryBody>
-          {isProduct && <ProductActions product={document as Product} locale={locale} />}
-
-          {'content' in document && document.content ? <RichText data={document.content} /> : null}
-          {'story' in document && document.story ? (
-            <RenderBlocks blocks={document.story} locale={locale} />
-          ) : null}
-          {course && <CourseSyllabus course={course} locale={locale} draft={draft} />}
-        </StoryBody>
-      </Story>
+      {course?.resourceId ? (
+        <CourseProgressProvider courseResourceId={course.resourceId} locale={locale}>
+          {story}
+        </CourseProgressProvider>
+      ) : (
+        story
+      )}
     </Container>
   );
 }
