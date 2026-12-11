@@ -7,9 +7,9 @@
 
 .intro {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 1rem 1.5rem;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1rem;
   margin-top: 1.5rem;
 }
 
@@ -120,4 +120,65 @@ a.stepTitle:focus-visible {
 
 .pagerLink:hover .pagerTitle {
   color: var(--primary);
+}
+
+/* The way into the course, and how far the reader has come. */
+.progressIntro {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  width: 100%;
+}
+
+.progressActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+}
+
+.progress {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  max-width: 24rem;
+}
+
+.signIn {
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+.signIn:hover,
+.signIn:focus-visible {
+  color: var(--primary);
+}
+
+/* The tick by a completed lesson in the syllabus. */
+.check {
+  flex: none;
+  font-weight: 600;
+  color: var(--color-success-600);
+}
+
+/* Under a lesson, above previous and next. Keeps its height while it loads. */
+.completion {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  min-height: 2.75rem;
+  margin-top: 3rem;
+}
+
+.completed {
+  margin: 0;
+  font-weight: 600;
+  color: var(--color-success-600);
+}
+
+.failed {
+  flex-basis: 100%;
+  margin: 0;
+  color: var(--color-error-600);
 }

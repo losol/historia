@@ -111,6 +111,7 @@ export interface Config {
     carts: Cart;
     cases: Case;
     courses: Course;
+    enrollments: Enrollment;
     happenings: Happening;
     instructions: Instruction;
     lessons: Lesson;
@@ -124,6 +125,7 @@ export interface Config {
     persons: Person;
     places: Place;
     products: Product;
+    progress: Progress;
     quotes: Quote;
     shipments: Shipment;
     sources: Source;
@@ -161,6 +163,7 @@ export interface Config {
     carts: CartsSelect<false> | CartsSelect<true>;
     cases: CasesSelect<false> | CasesSelect<true>;
     courses: CoursesSelect<false> | CoursesSelect<true>;
+    enrollments: EnrollmentsSelect<false> | EnrollmentsSelect<true>;
     happenings: HappeningsSelect<false> | HappeningsSelect<true>;
     instructions: InstructionsSelect<false> | InstructionsSelect<true>;
     lessons: LessonsSelect<false> | LessonsSelect<true>;
@@ -174,6 +177,7 @@ export interface Config {
     persons: PersonsSelect<false> | PersonsSelect<true>;
     places: PlacesSelect<false> | PlacesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
+    progress: ProgressSelect<false> | ProgressSelect<true>;
     quotes: QuotesSelect<false> | QuotesSelect<true>;
     shipments: ShipmentsSelect<false> | ShipmentsSelect<true>;
     sources: SourcesSelect<false> | SourcesSelect<true>;
@@ -1693,6 +1697,26 @@ export interface Lesson {
   _status?: ('draft' | 'published') | null;
 }
 /**
+ * Who takes which course. Made when someone starts a course on the site.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enrollments".
+ */
+export interface Enrollment {
+  id: string;
+  tenant?: (string | null) | Website;
+  user: string | User;
+  course: string | Course;
+  source: 'self' | 'eventuras' | 'order' | 'manual';
+  enrolledAt: string;
+  /**
+   * When the last lesson of the course was completed.
+   */
+  completedAt?: string | null;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "happenings".
  */
@@ -1927,6 +1951,25 @@ export interface InstructionSectionBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'instructionSection';
+}
+/**
+ * The lessons each person has completed.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "progress".
+ */
+export interface Progress {
+  id: string;
+  tenant?: (string | null) | Website;
+  user: string | User;
+  lesson: string | Lesson;
+  /**
+   * The course it was completed in.
+   */
+  course?: (string | null) | Course;
+  completedAt: string;
+  updatedAt: string;
+  createdAt: string;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -2838,6 +2881,10 @@ export interface PayloadLockedDocument {
         value: string | Course;
       } | null)
     | ({
+        relationTo: 'enrollments';
+        value: string | Enrollment;
+      } | null)
+    | ({
         relationTo: 'happenings';
         value: string | Happening;
       } | null)
@@ -2888,6 +2935,10 @@ export interface PayloadLockedDocument {
     | ({
         relationTo: 'products';
         value: string | Product;
+      } | null)
+    | ({
+        relationTo: 'progress';
+        value: string | Progress;
       } | null)
     | ({
         relationTo: 'quotes';
@@ -3205,6 +3256,20 @@ export interface CourseSyllabusSelect<T extends boolean = true> {
   title?: T;
   items?: T;
   id?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "enrollments_select".
+ */
+export interface EnrollmentsSelect<T extends boolean = true> {
+  tenant?: T;
+  user?: T;
+  course?: T;
+  source?: T;
+  enrolledAt?: T;
+  completedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -3774,6 +3839,19 @@ export interface ProductsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "progress_select".
+ */
+export interface ProgressSelect<T extends boolean = true> {
+  tenant?: T;
+  user?: T;
+  lesson?: T;
+  course?: T;
+  completedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4562,6 +4640,7 @@ export interface TaskCreateCollectionExport {
       | 'carts'
       | 'cases'
       | 'courses'
+      | 'enrollments'
       | 'happenings'
       | 'instructions'
       | 'lessons'
@@ -4575,6 +4654,7 @@ export interface TaskCreateCollectionExport {
       | 'persons'
       | 'places'
       | 'products'
+      | 'progress'
       | 'quotes'
       | 'shipments'
       | 'sources'

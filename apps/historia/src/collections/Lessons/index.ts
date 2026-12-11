@@ -14,6 +14,7 @@ import { seoTab } from '@/fields/seo';
 import { slugField } from '@/fields/slug';
 import { storyField } from '@/fields/story';
 import { title } from '@/fields/title';
+import { deleteProgressOfLesson } from '@/hooks/deleteLearningRecords';
 import { lessonPreviewUrl } from './previewUrl';
 
 /**
@@ -56,6 +57,9 @@ export const Lessons: CollectionConfig = {
     },
     preview: (data, { req }) => lessonPreviewUrl(data, req),
     useAsTitle: 'title',
+  },
+  hooks: {
+    beforeDelete: [deleteProgressOfLesson()],
   },
   fields: [
     {

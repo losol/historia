@@ -128,3 +128,25 @@ export const findLesson = cache(
     return docs[0] ?? null;
   },
 );
+
+/**
+ * The published courses on the current website among `ids`, read as for a
+ * visitor. For progress in one course to reach the other courses that share a
+ * lesson.
+ */
+export async function findCoursesById(ids: readonly string[], locale: string): Promise<Course[]> {
+  if (ids.length === 0) return [];
+  const payload = await getPayload({ config: configPromise });
+  const websiteId = await getCurrentWebsiteId();
+  if (!websiteId) return [];
+
+  const { docs } = await payload.find({
+    collection: 'courses',
+    locale: locale as TypedLocale,
+    depth: 0,
+    limit: ids.length,
+    pagination: false,
+    where: { and: [{ id: { in: [...ids] } }, siteWhere(payload, 'courses', websiteId)] },
+  });
+  return docs;
+}
