@@ -289,8 +289,10 @@ Done for knowledge checks:
   (lessons, their versions, courses at any depth) and GraphQL. Only the admin
   sees the answer key, through the API.
 - **After answering**, the alternatives show what was right, chosen or missed,
-  with the author's feedback, and the explanation follows. A right answer throws
-  a few sparkles (ratio-ui `fx`; under reduced motion only a ring, and the tiles and the stamp keep still).
+  with the author's feedback, and the explanation follows in a callout. The
+  alternatives are a ratio-ui `ChoiceGroup`, and the explanation is a ratio-ui
+  `Callout`. A right answer throws a few sparkles, and a wrong one shakes the
+  card (ratio-ui `fx`). Under reduced motion only a ring shows, and nothing moves.
 
 Not done: tests.
 
