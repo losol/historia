@@ -30,6 +30,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "lessons_blocks_question_locales" (
   	"question" varchar,
+  	"body" jsonb,
   	"explanation" jsonb,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,
@@ -64,6 +65,7 @@ export async function up({ db, payload, req }: MigrateUpArgs): Promise<void> {
   
   CREATE TABLE "_lessons_v_blocks_question_locales" (
   	"question" varchar,
+  	"body" jsonb,
   	"explanation" jsonb,
   	"id" serial PRIMARY KEY NOT NULL,
   	"_locale" "_locales" NOT NULL,

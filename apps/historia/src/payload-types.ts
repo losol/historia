@@ -1704,6 +1704,24 @@ export interface Lesson {
 export interface QuestionBlock {
   question: string;
   /**
+   * Optional: what the reader needs before the question, such as a case, with lists, links and pictures (an ECG, an X-ray) the reader can open larger. Shown above the question.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
    * Whether the reader chooses one alternative, or every alternative that is right.
    */
   choice?: ('single' | 'multiple') | null;
@@ -3502,6 +3520,7 @@ export interface LessonsSelect<T extends boolean = true> {
  */
 export interface QuestionBlockSelect<T extends boolean = true> {
   question?: T;
+  body?: T;
   choice?: T;
   alternatives?:
     | T
@@ -4768,6 +4787,23 @@ export interface TaskCreateCollectionImport {
     maxLimit?: number | null;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuestionPictureBlock".
+ */
+export interface QuestionPictureBlock {
+  /**
+   * The reader can open it larger. The file name and the media title are public, so do not name the answer there.
+   */
+  media: string | Media;
+  /**
+   * What the picture shows, for those who cannot see it, without giving the answer away: "12-lead ECG", not the diagnosis.
+   */
+  alt: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'questionPicture';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema

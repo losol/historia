@@ -14063,6 +14063,12 @@
           "primaryKey": false,
           "notNull": false
         },
+        "body": {
+          "name": "body",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
         "explanation": {
           "name": "explanation",
           "type": "jsonb",
@@ -15273,6 +15279,12 @@
         "question": {
           "name": "question",
           "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "body": {
+          "name": "body",
+          "type": "jsonb",
           "primaryKey": false,
           "notNull": false
         },
@@ -40472,6 +40484,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "3c6cbdc5-4e79-477c-b539-5dd656bb8214",
+  "id": "7cd1de61-d864-4d94-90d6-f875e88bbcf2",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }

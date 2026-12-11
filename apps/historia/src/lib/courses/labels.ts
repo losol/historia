@@ -47,6 +47,9 @@ const labels = {
     explanation: 'Forklaring',
     answerFailed: 'Svaret kom ikke fram. Prøv igjen.',
     answerUnavailable: 'Dette spørsmålet kan ikke besvares nå. Last siden på nytt.',
+    enlargeImage: 'Forstørr bildet',
+    closeImage: 'Lukk',
+    openOriginal: 'Åpne bildet i ny fane',
   },
   en: {
     contents: 'Contents',
@@ -92,6 +95,9 @@ const labels = {
     explanation: 'Explanation',
     answerFailed: 'Your answer did not get through. Try again.',
     answerUnavailable: 'This question cannot be answered now. Reload the page.',
+    enlargeImage: 'Enlarge the picture',
+    closeImage: 'Close',
+    openOriginal: 'Open the picture in a new tab',
   },
 };
 

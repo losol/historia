@@ -35,7 +35,7 @@ import * as migration_20261115_202548_courses_and_lessons from './20261115_20254
 import * as migration_20261120_175713_courses_in_search from './20261120_175713_courses_in_search';
 import * as migration_20261206_222258_payload_3_94 from './20261206_222258_payload_3_94';
 import * as migration_20261209_222613_course_progress from './20261209_222613_course_progress';
-import * as migration_20261211_172623_question_block from './20261211_172623_question_block';
+import * as migration_20261211_180037_question_block from './20261211_180037_question_block';
 
 export const migrations = [
   {
@@ -224,8 +224,8 @@ export const migrations = [
     name: '20261209_222613_course_progress',
   },
   {
-    up: migration_20261211_172623_question_block.up,
-    down: migration_20261211_172623_question_block.down,
-    name: '20261211_172623_question_block'
+    up: migration_20261211_180037_question_block.up,
+    down: migration_20261211_180037_question_block.down,
+    name: '20261211_180037_question_block'
   },
 ];

@@ -8,11 +8,18 @@ import {
   RichText as RichTextWithoutBlocks,
 } from '@payloadcms/richtext-lexical/react';
 import { ImageBlock } from '@/blocks/Image/Component';
+import { QuestionPicture } from '@/blocks/Question/QuestionPicture';
 import { headingConverter, internalDocToHref } from '@/lib/richtext/converters';
-import type { ImageBlock as ImageBlockProps } from '@/payload-types';
+import type {
+  ImageBlock as ImageBlockProps,
+  QuestionPictureBlock as QuestionPictureProps,
+} from '@/payload-types';
 import { cn } from '@/utilities/cn';
 
-type NodeTypes = DefaultNodeTypes | SerializedBlockNode<ImageBlockProps>;
+type NodeTypes =
+  | DefaultNodeTypes
+  | SerializedBlockNode<ImageBlockProps>
+  | SerializedBlockNode<QuestionPictureProps>;
 
 // Without a URL there is nothing to link to, so the text renders as it is.
 const renderLink = (
@@ -56,6 +63,10 @@ const jsxConverters: JSXConvertersFunction<NodeTypes> = ({ defaultConverters }) 
   blocks: {
     image: ({ node }: { node: SerializedBlockNode<ImageBlockProps> }) => (
       <ImageBlock {...node.fields} />
+    ),
+    // Only in a question's case (blocks/Question): a picture the reader can enlarge.
+    questionPicture: ({ node }: { node: SerializedBlockNode<QuestionPictureProps> }) => (
+      <QuestionPicture {...node.fields} />
     ),
   },
 });

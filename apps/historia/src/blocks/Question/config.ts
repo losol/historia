@@ -1,4 +1,12 @@
+import {
+  BlocksFeature,
+  InlineToolbarFeature,
+  lexicalEditor,
+  OrderedListFeature,
+  UnorderedListFeature,
+} from '@payloadcms/richtext-lexical';
 import type { ArrayFieldValidation, Block } from 'payload';
+import { QuestionPicture } from './picture';
 
 type AlternativeRow = { correct?: boolean | null };
 
@@ -38,6 +46,25 @@ export const Question: Block = {
       type: 'textarea',
       localized: true,
       required: true,
+    },
+    {
+      name: 'body',
+      type: 'richText',
+      localized: true,
+      label: 'Case or details',
+      admin: {
+        description:
+          'Optional: what the reader needs before the question, such as a case, with lists, links and pictures (an ECG, an X-ray) the reader can open larger. Shown above the question.',
+      },
+      editor: lexicalEditor({
+        features: ({ rootFeatures }) => [
+          ...rootFeatures,
+          UnorderedListFeature(),
+          OrderedListFeature(),
+          InlineToolbarFeature(),
+          BlocksFeature({ blocks: [QuestionPicture] }),
+        ],
+      }),
     },
     {
       name: 'choice',

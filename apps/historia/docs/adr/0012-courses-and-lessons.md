@@ -256,14 +256,21 @@ and writing one is adding a block.
 Done for knowledge checks:
 
 - **The block** (`blocks/Question`), in the lesson story only, with the
-  migration `20261211_172623_question_block`. The author writes the question,
-  chooses "One answer" or "All that fit", and gives two to eight alternatives,
-  each with a "Right" box and optional feedback; the explanation is rich text.
+  migration `20261211_180037_question_block`. The author writes the question
+  as one short line (it names the alternatives for a screen reader), and before
+  it, if needed, a case in rich text: lists, links and pictures, such as an ECG
+  or an X-ray, that the reader can open as large as the screen allows. A picture
+  there is its own block (`questionPicture`) with its own description, as the
+  image block takes its alt text from the media title, which is public and may
+  name the answer. The author chooses "One answer" or "All that fit", and gives
+  two to eight alternatives, each with a "Right" box and optional feedback; the
+  explanation is rich text. A video in the case waits for the video block (open
+  question 4).
   Publishing checks that there are two alternatives, a right one, and only one
   right one for "One answer". A draft may be half-written; it is not graded.
-- **The page holds the question and the alternatives only.** The block's
-  component runs on the server and hands the browser `questionView`, which
-  leaves out which alternatives are right, the feedback and the explanation.
+- **The page holds the case, the question and the alternatives only.** The
+  block's component runs on the server, renders the case, and hands the browser
+  `questionView`, which leaves out which alternatives are right, the feedback and the explanation.
   Lessons are not readable through the API by visitors (see above), so that is
   the only way the block reaches the browser.
 - **The server grades** (`app/actions/questions.tsx`, through

@@ -37,7 +37,16 @@ function markOf(id: string, chosen: readonly string[], graded: Graded | null): M
  * show what was right, with the author's feedback, and the explanation follows.
  * A reader may try again as often as they like: nothing is stored.
  */
-export function QuestionCard({ view, locale }: Readonly<{ view: QuestionView; locale: string }>) {
+export function QuestionCard({
+  view,
+  locale,
+  body,
+}: Readonly<{
+  view: QuestionView;
+  locale: string;
+  /** The case or details before the question, rendered on the server. */
+  body?: React.ReactNode;
+}>) {
   const t = courseLabels(locale);
   const place = useLessonPlace();
   const fx = useFx();
@@ -120,7 +129,9 @@ export function QuestionCard({ view, locale }: Readonly<{ view: QuestionView; lo
         )}
       </div>
 
-      <fieldset className={styles.fieldset} disabled={locked}>
+      {body && <div className={styles.body}>{body}</div>}
+
+      <fieldset className={styles.fieldset} aria-busy={checking}>
         <legend id={`${id}-question`} className={styles.question}>
           {view.question}
         </legend>
@@ -142,6 +153,7 @@ export function QuestionCard({ view, locale }: Readonly<{ view: QuestionView; lo
                     name={`${id}-alternative`}
                     value={alternative.id}
                     checked={chosen.includes(alternative.id)}
+                    disabled={locked}
                     onChange={(event) => choose(alternative.id, event.target.checked)}
                   />
                   <span className={styles.key} aria-hidden="true">

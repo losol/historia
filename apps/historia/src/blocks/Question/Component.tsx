@@ -1,3 +1,4 @@
+import RichText from '@/components/RichText';
 import { questionView } from '@/lib/courses/questions';
 import type { QuestionBlock as QuestionBlockProps } from '@/payload-types';
 import { QuestionCard } from './QuestionCard';
@@ -8,5 +9,9 @@ import { QuestionCard } from './QuestionCard';
  */
 export function QuestionBlock(props: QuestionBlockProps & { locale: string }) {
   const view = questionView(props);
-  return view ? <QuestionCard view={view} locale={props.locale} /> : null;
+  if (!view) return null;
+  // The case is part of the question, so it is on the page from the start;
+  // rendered here, it keeps the site's own rich text and its image blocks.
+  const body = props.body ? <RichText data={props.body} /> : null;
+  return <QuestionCard view={view} locale={props.locale} body={body} />;
 }
