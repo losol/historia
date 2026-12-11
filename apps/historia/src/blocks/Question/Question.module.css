@@ -340,6 +340,12 @@
   color: var(--color-error-text);
 }
 
+/* Focused from code after a right answer, to keep the reader's place. */
+.card:focus,
+.explanation:focus {
+  outline: none;
+}
+
 /* `scale` and `rotate`, not `transform`, so the stamp keeps its own tilt. */
 @keyframes stamp-land {
   from {

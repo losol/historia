@@ -35,7 +35,7 @@ function markOf(id: string, chosen: readonly string[], graded: Graded | null): M
  * A question to answer in a lesson: the reader chooses, answers, and the server
  * says how it went. A right answer throws a few sparkles; then the alternatives
  * show what was right, with the author's feedback, and the explanation follows.
- * A reader may try again as often as they like: nothing is stored.
+ * A reader may try again until they get it right: nothing is stored.
  */
 export function QuestionCard({
   view,
@@ -62,6 +62,17 @@ export function QuestionCard({
   const firstAlternative = useRef<HTMLInputElement>(null);
   const [refocus, setRefocus] = useState(false);
 
+  // A right answer takes the button away (there is nothing to try again), so
+  // focus moves to the result: the explanation, or else the card.
+  const result = useRef<HTMLDivElement>(null);
+  const [showResult, setShowResult] = useState(false);
+
+  useEffect(() => {
+    if (!showResult || !graded) return;
+    (result.current ?? card.current)?.focus();
+    setShowResult(false);
+  }, [showResult, graded]);
+
   useEffect(() => {
     if (!refocus || graded) return;
     firstAlternative.current?.focus();
@@ -69,6 +80,7 @@ export function QuestionCard({
   }, [refocus, graded]);
 
   const multiple = view.choice === 'multiple';
+  const solved = graded?.verdict === 'correct';
   const locked = graded !== null || checking;
 
   const choose = (alternative: string, on: boolean) => {
@@ -97,8 +109,9 @@ export function QuestionCard({
         }
         setProblem(null);
         setGraded(result);
-        if (result.verdict === 'correct' && card.current) {
-          fx(sparkles, { origin: card.current });
+        if (result.verdict === 'correct') {
+          setShowResult(true);
+          if (card.current) fx(sparkles, { origin: card.current });
         }
       } catch {
         setProblem('failed');
@@ -116,6 +129,7 @@ export function QuestionCard({
   return (
     <section
       ref={card}
+      tabIndex={-1}
       className={styles.card}
       data-verdict={graded?.verdict}
       aria-labelledby={`${id}-question`}
@@ -179,13 +193,13 @@ export function QuestionCard({
       </p>
 
       {graded?.explanation && (
-        <div className={styles.explanation}>
+        <div ref={result} tabIndex={-1} className={styles.explanation}>
           <p className={styles.explanationLabel}>{t.explanation}</p>
           {graded.explanation}
         </div>
       )}
 
-      {place && (
+      {place && !solved && (
         <div className={styles.actions}>
           <Button
             variant={graded ? 'outline' : 'primary'}

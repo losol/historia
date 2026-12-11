@@ -280,8 +280,14 @@ Done for knowledge checks:
   two for "One answer") is not graded. The verdict is `correct`, `partly` (some
   of the right ones and nothing wrong, for "All that fit") or `wrong`; the
   answer, the feedback and the explanation, rendered on the server, come with it.
-- **Anyone the lesson is open to may answer, as often as they like.** Nothing
-  is stored: a knowledge check is practice, not a record.
+- **Anyone the lesson is open to may answer, and try again until it is
+  right;** after a right answer there is nothing to try again, and focus moves
+  to the explanation. Nothing is stored: a knowledge check is practice, not a
+  record.
+- **Checked for leaks** with a visitor, a signed-in member without a role, and
+  an admin as control: the page, its RSC payload, the JS bundles, the REST API
+  (lessons, their versions, courses at any depth) and GraphQL. Only the admin
+  sees the answer key, through the API.
 - **After answering**, the alternatives show what was right, chosen or missed,
   with the author's feedback, and the explanation follows. A right answer throws
   a few sparkles (ratio-ui `fx`; under reduced motion only a ring, and the tiles and the stamp keep still).
