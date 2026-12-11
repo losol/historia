@@ -253,6 +253,34 @@ A `question` block for the lesson story: the question, the alternatives, which
 are right, and an explanation shown after answering. That is a knowledge check,
 and writing one is adding a block.
 
+Done for knowledge checks:
+
+- **The block** (`blocks/Question`), in the lesson story only, with the
+  migration `20261211_172623_question_block`. The author writes the question,
+  chooses "One answer" or "All that fit", and gives two to eight alternatives,
+  each with a "Right" box and optional feedback; the explanation is rich text.
+  Publishing checks that there are two alternatives, a right one, and only one
+  right one for "One answer". A draft may be half-written; it is not graded.
+- **The page holds the question and the alternatives only.** The block's
+  component runs on the server and hands the browser `questionView`, which
+  leaves out which alternatives are right, the feedback and the explanation.
+  Lessons are not readable through the API by visitors (see above), so that is
+  the only way the block reaches the browser.
+- **The server grades** (`app/actions/questions.tsx`, through
+  `lib/courses/answers.ts`). It reads the lesson the way the page does: through
+  the course in the page's URL, on this website, published, or its draft in an
+  editor's preview. An answer that does not fit the question (an unknown id,
+  two for "One answer") is not graded. The verdict is `correct`, `partly` (some
+  of the right ones and nothing wrong, for "All that fit") or `wrong`; the
+  answer, the feedback and the explanation, rendered on the server, come with it.
+- **Anyone the lesson is open to may answer, as often as they like.** Nothing
+  is stored: a knowledge check is practice, not a record.
+- **After answering**, the alternatives show what was right, chosen or missed,
+  with the author's feedback, and the explanation follows. A right answer throws
+  a few sparkles (ratio-ui `fx`; under reduced motion only a ring, and the tiles and the stamp keep still).
+
+Not done: tests.
+
 A test is then a lesson with a pass mark: `completion` on the lesson, `viewed`
 (default) or `passed` with a percentage. Answers are graded on the server, and
 the right alternatives are not sent to the browser before the answer.
@@ -262,6 +290,11 @@ A separate collection would give authors a second editor and a second list for
 something that is, to them, "a lesson with questions". `items` stays
 polymorphic for the day something truly is another kind of document, such as a
 bank of questions drawn at random.
+
+A test needs what a knowledge check does not: the answers stored, as a score
+and attempts on the reader's progress row, and the lesson completed only when
+the score reaches the pass mark. Answering a test would then ask for a
+signed-in reader, as marking a lesson does now.
 
 A course is complete when every step in its syllabus is.
 

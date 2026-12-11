@@ -1,0 +1,323 @@
+/*
+ * A question in a lesson: a card set off from the text, with the alternatives
+ * as tiles to press. After answering the tiles say how it went, the card's edge
+ * takes the verdict's colour, and a stamp lands in the corner.
+ */
+
+.card {
+  --question-tone: var(--primary);
+  position: relative;
+  padding: 1.5rem 1.5rem 1.25rem;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-xl);
+  background: var(--card);
+  box-shadow: var(--card-shadow-sm);
+  overflow: hidden;
+  transition: border-color 300ms ease;
+}
+
+/* A band of the verdict's colour along the top edge. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 4px;
+  background: var(--question-tone);
+  transition: background-color 300ms ease;
+}
+
+.card[data-verdict="correct"] {
+  --question-tone: var(--color-success-600);
+  border-color: var(--color-success-border);
+}
+
+.card[data-verdict="partly"] {
+  --question-tone: var(--color-warning-600);
+  border-color: var(--color-warning-border);
+}
+
+.card[data-verdict="wrong"] {
+  --question-tone: var(--color-error-600);
+  border-color: var(--color-error-border);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 2rem;
+}
+
+.eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--question-tone);
+}
+
+.stamp {
+  animation: stamp-land 360ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.fieldset {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  min-width: 0;
+}
+
+.question {
+  display: block;
+  margin: 0.5rem 0 0;
+  padding: 0;
+  font-family: var(--font-serif);
+  font-size: 1.375rem;
+  line-height: 1.35;
+  font-weight: 500;
+  white-space: pre-line;
+}
+
+.hint {
+  margin: 0.375rem 0 0;
+  font-size: 0.875rem;
+  color: var(--text-muted);
+}
+
+.alternatives {
+  list-style: none;
+  margin: 1.25rem 0 0;
+  padding: 0;
+  display: grid;
+  gap: 0.625rem;
+}
+
+.item {
+  margin: 0;
+}
+
+.alternative {
+  --tile-border: var(--border-1);
+  --tile-bg: transparent;
+  --key-bg: var(--surface);
+  --key-fg: var(--text-muted);
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 0.75rem 1rem 0.75rem 0.75rem;
+  border: 1.5px solid var(--tile-border);
+  border-radius: var(--radius-lg);
+  background: var(--tile-bg);
+  cursor: pointer;
+  transition:
+    border-color 150ms ease,
+    background-color 150ms ease,
+    transform 150ms ease;
+}
+
+/* The input does the work; the tile shows it. */
+.input {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  opacity: 0;
+  cursor: inherit;
+}
+
+.alternative:has(.input:focus-visible) {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+/* Only while the reader can choose; after answering the tiles stay put. */
+.alternative:has(.input:disabled) {
+  cursor: default;
+}
+
+.alternative:has(.input:enabled):hover {
+  --tile-border: var(--primary);
+}
+
+.alternative:has(.input:enabled):active {
+  transform: scale(0.99);
+}
+
+/* Chosen, before answering; after, the mark says how it went. */
+.alternative:not([data-mark]):has(.input:checked) {
+  --tile-border: var(--primary);
+  --tile-bg: color-mix(in srgb, var(--primary) 7%, transparent);
+  --key-bg: var(--primary);
+  --key-fg: var(--text-on-primary);
+}
+
+.key {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: var(--radius-pill);
+  background: var(--key-bg);
+  color: var(--key-fg);
+  border: 1px solid var(--border-1);
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition:
+    background-color 150ms ease,
+    color 150ms ease;
+}
+
+.text {
+  flex: 1;
+  min-width: 0;
+}
+
+.icon {
+  flex: none;
+  width: 1.375rem;
+  height: 1.375rem;
+  animation: icon-pop 280ms cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.alternative[data-mark="correct"] {
+  --tile-border: var(--color-success-600);
+  --tile-bg: var(--color-success-bg);
+  --key-bg: var(--color-success-600);
+  --key-fg: #fff;
+  color: var(--color-success-text);
+}
+
+.alternative[data-mark="wrong"] {
+  --tile-border: var(--color-error-600);
+  --tile-bg: var(--color-error-bg);
+  --key-bg: var(--color-error-600);
+  --key-fg: #fff;
+  color: var(--color-error-text);
+  animation: shake 420ms ease both;
+}
+
+.alternative[data-mark="missed"] {
+  --tile-border: var(--color-success-600);
+  border-style: dashed;
+  color: var(--color-success-text);
+}
+
+.alternative[data-mark="other"] {
+  opacity: 0.55;
+}
+
+.feedback {
+  margin: 0.375rem 0 0 3.625rem;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+  animation: rise 260ms ease both;
+}
+
+.explanation {
+  margin-top: 1.25rem;
+  padding: 1rem 1.25rem;
+  border-left: 3px solid var(--question-tone);
+  border-radius: 0 var(--radius-md) var(--radius-md) 0;
+  background: color-mix(in srgb, var(--question-tone) 6%, transparent);
+  animation: rise 320ms ease both;
+}
+
+.explanationLabel {
+  margin: 0 0 0.25rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-muted);
+}
+
+.explanation > :last-child > :last-child {
+  margin-bottom: 0;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.25rem;
+}
+
+.problem {
+  margin: 0;
+  font-size: 0.875rem;
+  color: var(--color-error-text);
+}
+
+/* `scale` and `rotate`, not `transform`, so the stamp keeps its own tilt. */
+@keyframes stamp-land {
+  from {
+    opacity: 0;
+    scale: 1.8;
+    rotate: -8deg;
+  }
+  to {
+    opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+}
+
+@keyframes icon-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.3);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(5px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(3px);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .stamp,
+  .icon,
+  .feedback,
+  .explanation,
+  .alternative[data-mark="wrong"] {
+    animation: none;
+  }
+
+  .alternative,
+  .card,
+  .card::before {
+    transition: none;
+  }
+}
