@@ -23,7 +23,7 @@ import { type CourseStep, syllabusLessonIds } from './syllabus';
  */
 
 /** A resourceId as the pages carry it; anything else is not looked up at all. */
-const RESOURCE_ID = /^[A-Za-z0-9_-]{1,64}$/;
+export const RESOURCE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** The user who is logged in on this site, or null. */
 async function member(payload: Payload): Promise<User | null> {
@@ -31,12 +31,19 @@ async function member(payload: Payload): Promise<User | null> {
   return user && user.collection === 'users' ? (user as User) : null;
 }
 
-type OpenCourse = { course: Course; steps: CourseStep[]; websiteId: string };
+export type OpenCourse = { course: Course; steps: CourseStep[]; websiteId: string };
 
-async function openCourse(
+/**
+ * The course a page names, if it is on this website and its lessons are open:
+ * published for a reader, or its draft in an editor's preview (`draft`, from
+ * the page's draft mode). Null for anything else, before any lookup when the
+ * arguments are not what a page sends.
+ */
+export async function openCourse(
   payload: Payload,
   courseResourceId: unknown,
   locale: unknown,
+  draft = false,
 ): Promise<OpenCourse | null> {
   if (typeof courseResourceId !== 'string' || !RESOURCE_ID.test(courseResourceId)) return null;
   if (typeof locale !== 'string' || !payload.config.localization) return null;
@@ -44,9 +51,9 @@ async function openCourse(
 
   const websiteId = await getCurrentWebsiteId();
   if (!websiteId) return null;
-  const course = await findCourse(courseResourceId, locale, false);
-  if (!course || !lessonsOpen(course, false)) return null;
-  const { steps } = await courseOutline(course, locale, false);
+  const course = await findCourse(courseResourceId, locale, draft);
+  if (!course || !lessonsOpen(course, draft)) return null;
+  const { steps } = await courseOutline(course, locale, draft);
   return steps.length ? { course, steps, websiteId } : null;
 }
 

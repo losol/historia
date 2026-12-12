@@ -10,6 +10,7 @@ import { draftMode } from 'next/headers';
 import { notFound, permanentRedirect } from 'next/navigation';
 import { RenderBlocks } from '@/blocks/RenderBlocks';
 import { CourseProgressProvider, LessonCompletion, LessonPager } from '@/components/Course';
+import { LessonProvider } from '@/components/Course/LessonContext';
 import { LivePreviewListener } from '@/components/LivePreviewListener';
 import RichText from '@/components/RichText';
 import { courseLabels, formatDuration } from '@/lib/courses/labels';
@@ -135,7 +136,15 @@ export default async function LessonPage({ params: paramsPromise }: Readonly<Arg
           </StoryHeader>
 
           <StoryBody>
-            {lesson.story ? <RenderBlocks blocks={lesson.story} locale={locale} /> : null}
+            {lesson.story ? (
+              <LessonProvider
+                courseResourceId={course.resourceId}
+                lessonResourceId={current.resourceId}
+                locale={locale}
+              >
+                <RenderBlocks blocks={lesson.story} locale={locale} />
+              </LessonProvider>
+            ) : null}
             <LessonCompletion resourceId={current.resourceId} />
             <LessonPager course={course} previous={previous} next={next} locale={locale} />
           </StoryBody>

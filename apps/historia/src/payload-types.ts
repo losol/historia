@@ -1665,7 +1665,7 @@ export interface Lesson {
   title: string;
   lead?: string | null;
   image?: Image;
-  story?: (ContentBlock | ImageBlock)[] | null;
+  story?: (ContentBlock | ImageBlock | QuestionBlock)[] | null;
   courses?: {
     docs?: (string | Course)[];
     hasNextPage?: boolean;
@@ -1695,6 +1695,65 @@ export interface Lesson {
   updatedAt: string;
   createdAt: string;
   _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuestionBlock".
+ */
+export interface QuestionBlock {
+  question: string;
+  /**
+   * Optional: what the reader needs before the question, such as a case, with lists, links and pictures (an ECG, an X-ray) the reader can open larger. Shown above the question.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Whether the reader chooses one alternative, or every alternative that is right.
+   */
+  choice?: ('single' | 'multiple') | null;
+  alternatives: {
+    text: string;
+    correct?: boolean | null;
+    /**
+     * Optional. Shown under this alternative after answering, when the reader chose it or it was a right one they missed.
+     */
+    feedback?: string | null;
+    id?: string | null;
+  }[];
+  /**
+   * Shown to everyone after answering, right or not.
+   */
+  explanation?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'question';
 }
 /**
  * Who takes which course. Made when someone starts a course on the site.
@@ -3435,6 +3494,7 @@ export interface LessonsSelect<T extends boolean = true> {
     | {
         content?: T | ContentBlockSelect<T>;
         image?: T | ImageBlockSelect<T>;
+        question?: T | QuestionBlockSelect<T>;
       };
   courses?: T;
   publishedAt?: T;
@@ -3452,6 +3512,26 @@ export interface LessonsSelect<T extends boolean = true> {
   updatedAt?: T;
   createdAt?: T;
   _status?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuestionBlock_select".
+ */
+export interface QuestionBlockSelect<T extends boolean = true> {
+  question?: T;
+  body?: T;
+  choice?: T;
+  alternatives?:
+    | T
+    | {
+        text?: T;
+        correct?: T;
+        feedback?: T;
+        id?: T;
+      };
+  explanation?: T;
+  id?: T;
+  blockName?: T;
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
@@ -4705,6 +4785,23 @@ export interface TaskCreateCollectionImport {
     maxLimit?: number | null;
   };
   output?: unknown;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuestionPictureBlock".
+ */
+export interface QuestionPictureBlock {
+  /**
+   * The reader can open it larger. The file name and the media title are public, so do not name the answer there.
+   */
+  media: string | Media;
+  /**
+   * What the picture shows, for those who cannot see it, without giving the answer away: "12-lead ECG", not the diagnosis.
+   */
+  alt: string;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'questionPicture';
 }
 /**
  * This interface was referenced by `Config`'s JSON-Schema
