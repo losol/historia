@@ -50,6 +50,8 @@ const labels = {
     enlargeImage: 'Forstørr bildet',
     closeImage: 'Lukk',
     openOriginal: 'Åpne bildet i ny fane',
+    actualSize: 'Faktisk størrelse',
+    fitToScreen: 'Tilpass skjermen',
   },
   en: {
     contents: 'Contents',
@@ -98,6 +100,8 @@ const labels = {
     enlargeImage: 'Enlarge the picture',
     closeImage: 'Close',
     openOriginal: 'Open the picture in a new tab',
+    actualSize: 'Actual size',
+    fitToScreen: 'Fit to screen',
   },
 };
 

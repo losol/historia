@@ -71,74 +71,17 @@
   margin: 1rem 0 0;
 }
 
-.figureButton {
-  position: relative;
-  display: block;
+/* ratio-ui's expandable Image draws the button and its hint; it fills the column. */
+.figure > button {
   width: 100%;
-  padding: 0;
-  border: 1px solid var(--border-1);
-  border-radius: var(--radius-lg);
-  background: var(--surface);
-  overflow: hidden;
-  cursor: zoom-in;
-}
-
-.figureButton:focus-visible {
-  outline: 2px solid var(--primary);
-  outline-offset: 2px;
 }
 
 .figureImage {
   display: block;
   width: 100%;
   height: auto;
-}
-
-.zoomHint {
-  position: absolute;
-  right: 0.5rem;
-  bottom: 0.5rem;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.375rem;
-  padding: 0.25rem 0.625rem 0.25rem 0.5rem;
-  border-radius: var(--radius-pill);
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  box-shadow: var(--card-shadow-xs);
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--text);
-  opacity: 0.85;
-  transition: opacity 150ms ease;
-}
-
-.figureButton:hover .zoomHint,
-.figureButton:focus-visible .zoomHint {
-  opacity: 1;
-}
-
-.zoomIcon {
-  width: 1rem;
-  height: 1rem;
-}
-
-.zoomed {
-  max-height: 75vh;
-  overflow: auto;
-  border-radius: var(--radius-md);
-  background: #fff;
-}
-
-.zoomed img {
-  display: block;
-  max-width: none;
-  min-width: 100%;
-  height: auto;
-}
-
-.original {
-  margin: 0.75rem 0 0;
-  font-size: 0.875rem;
+  border: 1px solid var(--border-1);
+  border-radius: var(--radius-lg);
 }
 
 .choices {
