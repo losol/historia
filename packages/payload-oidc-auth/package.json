@@ -26,7 +26,7 @@
   "dependencies": {
     "@eventuras/fides-auth": "1.0.0-beta.11",
     "@eventuras/logger": "^0.10.0",
-    "jose": "^6.2.18",
+    "jose": "^6.2.19",
     "openid-client": "^6.9.1",
     "uuid": "^14.0.3"
   },
