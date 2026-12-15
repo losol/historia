@@ -1,8 +1,9 @@
 import { strToU8, zipSync } from 'fflate';
-import type { Endpoint, PayloadRequest, TypedLocale } from 'payload';
+import type { Endpoint, PayloadRequest } from 'payload';
 import { qtiPackage } from '@/lib/courses/qti/package';
-import type { Lesson, Website } from '@/payload-types';
-import { getServerSideURL } from '@/utilities/getURL';
+import type { Lesson } from '@/payload-types';
+import { requestLocale } from '@/utilities/requestLocale';
+import { siteOrigin } from '@/utilities/siteOrigin';
 
 /**
  * `GET /api/lessons/:id/qti?locale=no[&draft=true]`: the lesson's questions as
@@ -12,16 +13,6 @@ import { getServerSideURL } from '@/utilities/getURL';
  * collection's own access, which keeps lessons to people with a role on its
  * website. The published lesson unless `draft=true`.
  */
-
-const website = (lesson: Lesson): Website | null =>
-  lesson.tenant && typeof lesson.tenant === 'object' ? lesson.tenant : null;
-
-/** The website's canonical origin: its first domain, https except in development. */
-export function originOf(site: Pick<Website, 'domains'> | null): string {
-  const domain = site?.domains?.find((candidate) => candidate?.trim())?.trim();
-  if (!domain) return getServerSideURL();
-  return `${process.env.NODE_ENV === 'production' ? 'https' : 'http'}://${domain}`;
-}
 
 /** A file name from the slug: letters, digits and dashes only. */
 const fileName = (lesson: Lesson): string =>
@@ -34,13 +25,8 @@ async function handler(req: PayloadRequest): Promise<Response> {
     return Response.json({ error: 'Not found.' }, { status: 404 });
   }
 
-  const params = req.searchParams;
-  const locales = req.payload.config.localization
-    ? req.payload.config.localization.localeCodes
-    : [];
-  const asked = params.get('locale');
-  const locale = (asked && locales.includes(asked) ? asked : (locales[0] ?? 'en')) as TypedLocale;
-  const draft = params.get('draft') === 'true';
+  const locale = requestLocale(req);
+  const draft = req.searchParams.get('draft') === 'true';
 
   let lesson: Lesson;
   try {
@@ -60,7 +46,7 @@ async function handler(req: PayloadRequest): Promise<Response> {
 
   const pkg = qtiPackage(
     { resourceId: lesson.resourceId, title: lesson.title, story: lesson.story },
-    { lang: locale, context: { origin: originOf(website(lesson)) } },
+    { lang: locale, context: { origin: siteOrigin(lesson.tenant) } },
   );
   const zip = zipSync(Object.fromEntries(pkg.files.map((file) => [file.path, strToU8(file.xml)])), {
     level: 6,

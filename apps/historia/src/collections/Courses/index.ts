@@ -22,6 +22,7 @@ import { deleteEnrollmentsOfCourse } from '@/hooks/deleteLearningRecords';
 import { revalidateSitemap, revalidateSitemapAfterDelete } from '@/hooks/revalidateSitemap';
 import { generatePreviewPath } from '@/utilities/generatePreviewPath';
 import { syllabus } from './fields/syllabus';
+import { xapiExport } from './xapiExport';
 
 /**
  * A course, small or large, taken at the participant's own pace.
@@ -71,6 +72,15 @@ export const Courses: CollectionConfig = {
   },
   fields: [
     {
+      // A link to the course's records as xAPI (`./xapiExport`).
+      name: 'exportRecords',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '@/components/admin/ExportLink#XapiExportLink' },
+      },
+    },
+    {
       type: 'tabs',
       tabs: [
         {
@@ -116,6 +126,8 @@ export const Courses: CollectionConfig = {
       ],
     },
   ],
+  // The course's learning records as xAPI statements, for the website's admins.
+  endpoints: [xapiExport],
   hooks: {
     afterChange: [revalidateSitemap],
     afterDelete: [revalidateSitemapAfterDelete],

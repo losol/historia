@@ -67,6 +67,15 @@ export const Lessons: CollectionConfig = {
   },
   fields: [
     {
+      // A link to the lesson's questions as QTI (`./qtiExport`).
+      name: 'exportQuestions',
+      type: 'ui',
+      admin: {
+        position: 'sidebar',
+        components: { Field: '@/components/admin/ExportLink#QtiExportLink' },
+      },
+    },
+    {
       name: 'durationMinutes',
       type: 'number',
       min: 0,

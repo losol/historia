@@ -21,6 +21,8 @@ import { MetaImageComponent as MetaImageComponent_a8a977ebc872c5d5ea7ee689724c08
 import { ExportListMenuItem as ExportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { ImportListMenuItem as ImportListMenuItem_cdf7e044479f899a31f804427d568b36 } from '@payloadcms/plugin-import-export/rsc'
 import { AssignTenantFieldTrigger as AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a } from '@payloadcms/plugin-multi-tenant/client'
+import { XapiExportLink as XapiExportLink_4d15262c582ac0eb813b1e570e6538a7 } from '@/components/admin/ExportLink'
+import { QtiExportLink as QtiExportLink_4d15262c582ac0eb813b1e570e6538a7 } from '@/components/admin/ExportLink'
 import { OrderItemRowLabel as OrderItemRowLabel_7a3da9e115e74f59ef3feb69bcaf4727 } from '@/fields/orderItemsField/OrderItemRowLabel'
 import { OrdersDescription as OrdersDescription_c20a86c683fba37390b5cb77012128c1 } from '@/collections/Orders/components/OrdersDescription'
 import { OrderSaveButton as OrderSaveButton_78481da30083d3e8e0e4674008b510d6 } from '@/collections/Orders/components/OrderEditComponents'
@@ -80,6 +82,8 @@ export const importMap = {
   "@payloadcms/plugin-import-export/rsc#ExportListMenuItem": ExportListMenuItem_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-import-export/rsc#ImportListMenuItem": ImportListMenuItem_cdf7e044479f899a31f804427d568b36,
   "@payloadcms/plugin-multi-tenant/client#AssignTenantFieldTrigger": AssignTenantFieldTrigger_1d0591e3cf4f332c83a86da13a0de59a,
+  "@/components/admin/ExportLink#XapiExportLink": XapiExportLink_4d15262c582ac0eb813b1e570e6538a7,
+  "@/components/admin/ExportLink#QtiExportLink": QtiExportLink_4d15262c582ac0eb813b1e570e6538a7,
   "@/fields/orderItemsField/OrderItemRowLabel#OrderItemRowLabel": OrderItemRowLabel_7a3da9e115e74f59ef3feb69bcaf4727,
   "@/collections/Orders/components/OrdersDescription#OrdersDescription": OrdersDescription_c20a86c683fba37390b5cb77012128c1,
   "@/collections/Orders/components/OrderEditComponents#OrderSaveButton": OrderSaveButton_78481da30083d3e8e0e4674008b510d6,
