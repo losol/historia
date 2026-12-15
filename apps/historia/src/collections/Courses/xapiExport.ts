@@ -11,8 +11,10 @@ import { siteOrigin } from '@/utilities/siteOrigin';
 
 /**
  * `GET /api/courses/:id/xapi?locale=no`: the course's learning records as xAPI
- * statements (ADR 0012, "Standards"): who enrolled, who completed which lesson,
- * and who completed the course, oldest first. They are personal data, so they
+ * statements (ADR 0012, "Standards"): who enrolled, who completed which lesson
+ * in this course, and who completed the course, oldest first. A lesson completed
+ * in another course that shares it counts here too, but its record is that
+ * course's. They are personal data, so they
  * are read with the access of `enrollments` and `progress`, which keeps both to
  * the website's admins; anyone else is refused. The reader is named by user id,
  * never by e-mail address or name.
