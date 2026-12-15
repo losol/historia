@@ -17,6 +17,7 @@ import { storyField } from '@/fields/story';
 import { title } from '@/fields/title';
 import { deleteProgressOfLesson } from '@/hooks/deleteLearningRecords';
 import { lessonPreviewUrl } from './previewUrl';
+import { qtiExport } from './qtiExport';
 
 /**
  * One lesson. The content is the `story`; a video is a lesson whose story holds
@@ -59,6 +60,8 @@ export const Lessons: CollectionConfig = {
     preview: (data, { req }) => lessonPreviewUrl(data, req),
     useAsTitle: 'title',
   },
+  // The lesson's questions as a QTI package, for those who may read it here.
+  endpoints: [qtiExport],
   hooks: {
     beforeDelete: [deleteProgressOfLesson()],
   },
