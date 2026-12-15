@@ -5,6 +5,7 @@ import { siteEditors } from '@/access/siteRoleAccess';
 import { accessOR } from '@/access/utils/accessOR';
 import { Content } from '@/blocks/Content/config';
 import { Image } from '@/blocks/Image/config';
+import { Question } from '@/blocks/Question/config';
 import { config } from '@/fields/config';
 import { image } from '@/fields/image';
 import { lead } from '@/fields/lead';
@@ -77,7 +78,7 @@ export const Lessons: CollectionConfig = {
       tabs: [
         {
           label: 'Content',
-          fields: [title, lead, image, storyField([Content, Image])],
+          fields: [title, lead, image, storyField([Content, Image, Question])],
         },
         {
           label: 'Used in',
