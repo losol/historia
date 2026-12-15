@@ -1,6 +1,5 @@
 import type { CollectionConfig } from 'payload';
 import { admins } from '@/access/admins';
-import { authenticated } from '@/access/authenticated';
 import { siteEditors } from '@/access/siteRoleAccess';
 import { accessOR } from '@/access/utils/accessOR';
 import { Content } from '@/blocks/Content/config';
@@ -31,8 +30,9 @@ import { qtiExport } from './qtiExport';
  * is the course's decision (`access` on the course), and a lesson can be in
  * several courses, so the course route is the one door: it checks the course
  * and then reads the lesson itself (`c/[collection]/[slug]/[lesson]`, through
- * lib/courses/queries). People with a role on the website read
- * them in the admin as they do other content.
+ * lib/courses/queries). The website's admins and editors read them in the admin
+ * and the API, as they write them; a member of the website does not, since a
+ * lesson holds the answers to its questions.
  *
  * `courses` ("Used in") is right in the admin, which lists the courses with a
  * query of its own. Read through the API, the join repeats a course once for
@@ -43,9 +43,10 @@ export const Lessons: CollectionConfig = {
   slug: 'lessons',
   access: {
     create: accessOR(admins, siteEditors),
-    // Not `authenticatedOrPublished`: see above. The multi-tenant plugin limits
-    // signed-in users to the websites they have a role on.
-    read: authenticated,
+    // Not `authenticatedOrPublished`, and not every signed-in user either: a
+    // lesson holds the answer key to its questions, so only those who write
+    // lessons on the website read them here. See above.
+    read: accessOR(admins, siteEditors),
     readVersions: admins,
     update: accessOR(admins, siteEditors),
     delete: admins,

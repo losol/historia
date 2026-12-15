@@ -10,8 +10,8 @@ import { siteOrigin } from '@/utilities/siteOrigin';
  * a QTI 3.0 package (a zip), for another learning platform or for safekeeping
  * (ADR 0012, "Standards"). It holds the answer key, so it goes only to those
  * who may read the lesson through the API: the lesson is read with the
- * collection's own access, which keeps lessons to people with a role on its
- * website. The published lesson unless `draft=true`.
+ * collection's own access, which keeps lessons to the website's admins and
+ * editors. The published lesson unless `draft=true`.
  */
 
 /** A file name from the slug: letters, digits and dashes only. */
