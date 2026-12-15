@@ -90,8 +90,11 @@ step 2 enrolment and progress for open courses.
   slug in `relationTo`. Making a single-collection relationship polymorphic
   after the first migration is a data conversion; having it so from the start
   costs nothing.
-- **Lessons are closed to visitors in the API** (`read: authenticated`, which
-  the multi-tenant plugin narrows to people with a role on the website). A
+- **Lessons are closed in the API to all but those who write them**, the
+  website's admins and editors. It was `read: authenticated` at first, which the
+  multi-tenant plugin narrows to people with a role on the website; once lessons
+  held the answers to their questions (step 3), a member of the website could
+  read them there, so it is now the same rule as for writing. A
   lesson can be in a public course and an enrolled one, so no rule on the lesson
   itself can say who may read it. The course route checks the course and then
   reads the lesson with the Local API. Opening this later is easy; closing it
@@ -204,7 +207,7 @@ Done: `GET /api/lessons/:id/qti?locale=no` (`&draft=true` for the draft) gives
 the lesson's questions as a QTI 3.0 package, a zip with the manifest, the test
 and one item per question (`lib/courses/qti`, `collections/Lessons/qtiExport`).
 It holds the answer key, so the lesson is read with the collection's own access,
-which keeps it to people with a role on the website. The lesson's sidebar in the
+which keeps it to the website's admins and editors. The lesson's sidebar in the
 admin links to it. Identifiers are Payload's ids with a prefix (`Q_`, `C_`,
 `F_`, `T_`), and pictures are linked, not packed. A question that cannot be
 graded yet (a draft without a right alternative) is left out. The files are
@@ -237,8 +240,11 @@ member's own copy can take them without Historia changing its model:
 
 Done: `GET /api/courses/:id/xapi?locale=no` gives the course's records as
 statements, oldest first (`lib/courses/xapi`, `collections/Courses/xapiExport`).
-They are personal data, so they are read with the access of `enrollments` and
-`progress`, which keeps them to the website's admins. The course's sidebar in
+A lesson the reader completed in another course that
+shares it is done here too, as progress is per lesson; it comes with the course
+it was done in as its parent, and the same statement id as in that course's
+export. They are personal data, so they are read with the access of
+`enrollments` and `progress`, which keeps them to the website's admins. The course's sidebar in
 the admin links to it. It is a snapshot of the records as they are: an undone
 lesson is not there, and nothing says it was once done. Sending statements as
 things happen, with a voiding statement for an undo, waits for a record store.
@@ -377,8 +383,9 @@ Done for knowledge checks:
 - **The page holds the case, the question and the alternatives only.** The
   block's component runs on the server, renders the case, and hands the browser
   `questionView`, which leaves out which alternatives are right, the feedback and the explanation.
-  Lessons are not readable through the API by visitors (see above), so that is
-  the only way the block reaches the browser.
+  Lessons are readable through the API only by the website's admins and
+  editors (see above), so that is the only way the block reaches a reader's
+  browser.
 - **The server grades** (`app/actions/questions.tsx`, through
   `lib/courses/answers.ts`). It reads the lesson the way the page does: through
   the course in the page's URL, on this website, published, or its draft in an
@@ -390,10 +397,13 @@ Done for knowledge checks:
   right;** after a right answer there is nothing to try again, and focus moves
   to the explanation. Nothing is stored: a knowledge check is practice, not a
   record.
-- **Checked for leaks** with a visitor, a signed-in member without a role, and
-  an admin as control: the page, its RSC payload, the JS bundles, the REST API
-  (lessons, their versions, courses at any depth) and GraphQL. Only the admin
-  sees the answer key, through the API.
+- **Checked for leaks** with a visitor, a signed-in user without a role, a
+  member of the website, and an admin as control: the page, its RSC payload,
+  the JS bundles, the REST API (lessons, their versions, courses at any depth)
+  and GraphQL. Only the admin sees the answer key, through the API. The member
+  of the website was added later: lessons were readable to them through the API
+  until reading was narrowed to admins and editors (see "Why it is shaped this
+  way").
 - **After answering**, the alternatives show what was right, chosen or missed,
   with the author's feedback, and the explanation follows in a callout. The
   alternatives are a ratio-ui `ChoiceGroup`, and the explanation is a ratio-ui

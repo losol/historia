@@ -1,4 +1,5 @@
 import type { Endpoint, PayloadRequest } from 'payload';
+import { syllabusLessonIds } from '@/lib/courses/syllabus';
 import {
   byTimestamp,
   enrollmentStatements,
@@ -11,13 +12,14 @@ import { siteOrigin } from '@/utilities/siteOrigin';
 
 /**
  * `GET /api/courses/:id/xapi?locale=no`: the course's learning records as xAPI
- * statements (ADR 0012, "Standards"): who enrolled, who completed which lesson
- * in this course, and who completed the course, oldest first. A lesson completed
- * in another course that shares it counts here too, but its record is that
- * course's. They are personal data, so they
- * are read with the access of `enrollments` and `progress`, which keeps both to
- * the website's admins; anyone else is refused. The reader is named by user id,
- * never by e-mail address or name.
+ * statements (ADR 0012, "Standards"), oldest first: who enrolled, who completed
+ * the course, and which of its lessons each of them has completed. A lesson
+ * done in another course that shares it is done here too (progress is per
+ * lesson), so it is included, with the course it was done in as its parent and
+ * the same statement id as in that course's export. They are personal data, so
+ * they are read with the access of `enrollments` and `progress`, which keeps
+ * both to the website's admins; anyone else is refused. The reader is named by
+ * user id, never by e-mail address or name.
  *
  * It is a snapshot of the records as they are now, in xAPI's shape: an undone
  * lesson is not there, and nothing says it was once done. Statements sent as
@@ -61,31 +63,33 @@ async function handler(req: PayloadRequest): Promise<Response> {
   }
 
   let enrollments: Enrollment[];
-  let progress: Progress[];
+  let progress: Progress[] = [];
   try {
-    [enrollments, progress] = await Promise.all([
-      req.payload
-        .find({
-          collection: 'enrollments',
-          where: { course: { equals: course.id } },
-          depth: 0,
-          pagination: false,
-          ...asUser,
-        })
-        .then((result) => result.docs),
-      req.payload
-        .find({
+    enrollments = (
+      await req.payload.find({
+        collection: 'enrollments',
+        where: { course: { equals: course.id } },
+        depth: 0,
+        pagination: false,
+        ...asUser,
+      })
+    ).docs;
+    const users = enrollments.map((enrollment) => idOf(enrollment.user)).filter(Boolean);
+    const lessons = syllabusLessonIds(course.syllabus);
+    if (users.length && lessons.length) {
+      progress = (
+        await req.payload.find({
           collection: 'progress',
-          where: { course: { equals: course.id } },
+          where: { and: [{ lesson: { in: lessons } }, { user: { in: users } }] },
           depth: 1,
           locale,
           fallbackLocale: false,
           pagination: false,
-          select: { user: true, lesson: true, completedAt: true },
+          select: { user: true, lesson: true, course: true, completedAt: true },
           ...asUser,
         })
-        .then((result) => result.docs as Progress[]),
-    ]);
+      ).docs as Progress[];
+    }
   } catch (error) {
     // Only the website's admins read learning records.
     const code = status(error);
@@ -117,13 +121,17 @@ async function handler(req: PayloadRequest): Promise<Response> {
       const userId = idOf(row.user);
       const lesson = row.lesson && typeof row.lesson === 'object' ? (row.lesson as Lesson) : null;
       if (!userId || !lesson) return [];
+      // Where it was done: this course, another that shares the lesson, or
+      // none left (a deleted course). Its enrolment is this one only here.
+      const where = row.course && typeof row.course === 'object' ? (row.course as Course) : null;
+      const here = idOf(row.course) === course.id;
       return [
         lessonCompletedStatement(
           site,
-          named,
+          where ? { resourceId: where.resourceId, title: where.title } : null,
           { resourceId: lesson.resourceId, title: lesson.title },
           { id: row.id, userId, completedAt: row.completedAt },
-          registrationOf.get(userId),
+          here ? registrationOf.get(userId) : null,
         ),
       ];
     }),

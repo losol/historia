@@ -202,10 +202,14 @@ export function enrollmentStatements(
 
 export type ProgressRow = { id: string; userId: string; completedAt: string };
 
-/** A completed lesson, in the course it was completed in. */
+/**
+ * A completed lesson, with the course it was completed in as its parent (none
+ * when that course is gone). The id depends on the row alone, so the statement
+ * is the same in the export of every course that holds the lesson.
+ */
 export function lessonCompletedStatement(
   site: XapiSite,
-  course: Named,
+  course: Named | null,
   lesson: Named,
   progress: ProgressRow,
   registration?: string | null,
@@ -216,7 +220,7 @@ export function lessonCompletedStatement(
     verb: VERBS.completed,
     object: lessonActivity(site, lesson),
     result: { completion: true },
-    context: context(site, registration, courseActivity(site, course)),
+    context: context(site, registration, course ? courseActivity(site, course) : undefined),
     timestamp: progress.completedAt,
   };
 }

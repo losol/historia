@@ -117,6 +117,13 @@ describe('lessonCompletedStatement', () => {
     });
   });
 
+  it('has no parent when the course it was done in is gone, and keeps its id', () => {
+    const row = { id: 'p1', userId: 'u1', completedAt: '2026-12-01T11:00:00.000Z' };
+    const orphan = lessonCompletedStatement(site, null, lesson, row);
+    expect(orphan.context).not.toHaveProperty('contextActivities');
+    expect(orphan.id).toBe(lessonCompletedStatement(site, course, lesson, row, 'e1').id);
+  });
+
   it('leaves out the registration when there is no enrolment', () => {
     const statement = lessonCompletedStatement(site, course, lesson, {
       id: 'p1',
