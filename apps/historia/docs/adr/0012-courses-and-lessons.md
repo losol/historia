@@ -183,17 +183,17 @@ Historia does not run QTI (1EdTech's Question and Test Interoperability), but a
 question here must be one QTI can express, so questions can leave Historia and,
 one day, arrive. How the question block maps:
 
-| Historia                                  | QTI 3.0                                                                                       |
-| ----------------------------------------- | --------------------------------------------------------------------------------------------- |
-| A `question` block                        | A `qti-assessment-item` with one `qti-choice-interaction`                                     |
-| "One answer" / "All that fit"             | `max-choices` 1 / 0; a response of cardinality `single` / `multiple`, base type `identifier` |
-| The question line                         | `qti-prompt`                                                                                  |
-| The case                                  | XHTML in `qti-item-body` before the interaction; a `questionPicture` is an `img` with its own description |
-| The alternatives, and "Right"             | `qti-simple-choice`; the right ones are the `qti-correct-response`                            |
-| An alternative's feedback                 | `qti-feedback-inline`, shown on the alternatives chosen and on the right ones                 |
-| The explanation                           | `qti-modal-feedback`, shown after any answer                                                  |
-| The score                                 | 1 for an answer that matches exactly, otherwise 0, as `match_correct` scores. "Partly" is feedback, not score |
-| A lesson's questions                      | A `qti-assessment-test`, one section in the lesson's order, `SCORE` as the sum               |
+| Historia                      | QTI 3.0                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| A `question` block            | A `qti-assessment-item` with one `qti-choice-interaction`                                                     |
+| "One answer" / "All that fit" | `max-choices` 1 / 0; a response of cardinality `single` / `multiple`, base type `identifier`                  |
+| The question line             | `qti-prompt`                                                                                                  |
+| The case                      | XHTML in `qti-item-body` before the interaction; a `questionPicture` is an `img` with its own description     |
+| The alternatives, and "Right" | `qti-simple-choice`; the right ones are the `qti-correct-response`                                            |
+| An alternative's feedback     | `qti-feedback-inline`, shown on the alternatives chosen and on the right ones                                 |
+| The explanation               | `qti-modal-feedback`, shown after any answer                                                                  |
+| The score                     | 1 for an answer that matches exactly, otherwise 0, as `match_correct` scores. "Partly" is feedback, not score |
+| A lesson's questions          | A `qti-assessment-test`, one section in the lesson's order, `SCORE` as the sum                                |
 
 New kinds of question take QTI's interactions and names (order, match, text
 entry), not kinds of Historia's own. Tests score each question as its QTI item
