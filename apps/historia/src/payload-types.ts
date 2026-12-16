@@ -395,26 +395,6 @@ export interface Website {
        */
       navigation?: NavBlock[] | null;
       /**
-       * Shown as icons, in this order.
-       */
-      social?:
-        | {
-            platform:
-              | 'facebook'
-              | 'instagram'
-              | 'linkedin'
-              | 'youtube'
-              | 'bluesky'
-              | 'mastodon'
-              | 'github'
-              | 'x'
-              | 'tiktok'
-              | 'threads';
-            url: string;
-            id?: string | null;
-          }[]
-        | null;
-      /**
        * {year} is replaced by the current year. Empty: "© {year}" and the publisher, or the site title.
        */
       copyright?: string | null;
@@ -4347,13 +4327,6 @@ export interface WebsitesSelect<T extends boolean = true> {
                 | T
                 | {
                     nav?: T | NavBlockSelect<T>;
-                  };
-              social?:
-                | T
-                | {
-                    platform?: T;
-                    url?: T;
-                    id?: T;
                   };
               copyright?: T;
               bottomLinks?:

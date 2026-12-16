@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { getAppearance } from './appearance';
-import { copyrightLine, publisherLabels, socialLinks } from './footer';
-import { socialIconPaths, socialPlatformNames, socialPlatforms } from './social';
+import { copyrightLine, publisherLabels } from './footer';
 
 describe('copyrightLine', () => {
   it('replaces every {year} in the editor’s line', () => {
@@ -18,40 +17,6 @@ describe('copyrightLine', () => {
 
   it('is null with neither line nor owner', () => {
     expect(copyrightLine(null, { year: 2026, owner: ' ' })).toBeNull();
-  });
-});
-
-describe('socialLinks', () => {
-  it('keeps profiles on a known platform with an https address, in order', () => {
-    const links = socialLinks([
-      { id: 'a', platform: 'mastodon', url: 'https://mastodon.social/@losvik' },
-      { id: 'b', platform: 'facebook', url: 'http://facebook.com/losvik' },
-      { id: 'c', platform: 'myspace' as 'x', url: 'https://myspace.com/losvik' },
-      { id: 'd', platform: 'linkedin', url: 'not a url' },
-      { id: 'e', platform: 'github', url: 'https://github.com/losol' },
-    ]);
-    expect(links).toEqual([
-      {
-        key: 'a',
-        platform: 'mastodon',
-        label: 'Mastodon',
-        href: 'https://mastodon.social/@losvik',
-      },
-      { key: 'e', platform: 'github', label: 'GitHub', href: 'https://github.com/losol' },
-    ]);
-  });
-
-  it('is empty without profiles', () => {
-    expect(socialLinks(null)).toEqual([]);
-  });
-});
-
-describe('social platforms', () => {
-  it('each have a name and an icon path', () => {
-    for (const platform of socialPlatforms) {
-      expect(socialPlatformNames[platform]).toBeTruthy();
-      expect(socialIconPaths[platform]).toMatch(/^M[0-9.\s,a-zA-Z-]+$/);
-    }
   });
 });
 

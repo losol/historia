@@ -33186,95 +33186,6 @@
       "checkConstraints": {},
       "isRLSEnabled": false
     },
-    "public.websites_site_settings_footer_social": {
-      "name": "websites_site_settings_footer_social",
-      "schema": "",
-      "columns": {
-        "_order": {
-          "name": "_order",
-          "type": "integer",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "_parent_id": {
-          "name": "_parent_id",
-          "type": "uuid",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "id": {
-          "name": "id",
-          "type": "varchar",
-          "primaryKey": true,
-          "notNull": true
-        },
-        "platform": {
-          "name": "platform",
-          "type": "enum_websites_site_settings_footer_social_platform",
-          "typeSchema": "public",
-          "primaryKey": false,
-          "notNull": true
-        },
-        "url": {
-          "name": "url",
-          "type": "varchar",
-          "primaryKey": false,
-          "notNull": true
-        }
-      },
-      "indexes": {
-        "websites_site_settings_footer_social_order_idx": {
-          "name": "websites_site_settings_footer_social_order_idx",
-          "columns": [
-            {
-              "expression": "_order",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        },
-        "websites_site_settings_footer_social_parent_id_idx": {
-          "name": "websites_site_settings_footer_social_parent_id_idx",
-          "columns": [
-            {
-              "expression": "_parent_id",
-              "isExpression": false,
-              "asc": true,
-              "nulls": "last"
-            }
-          ],
-          "isUnique": false,
-          "concurrently": false,
-          "method": "btree",
-          "with": {}
-        }
-      },
-      "foreignKeys": {
-        "websites_site_settings_footer_social_parent_id_fk": {
-          "name": "websites_site_settings_footer_social_parent_id_fk",
-          "tableFrom": "websites_site_settings_footer_social",
-          "tableTo": "websites",
-          "columnsFrom": [
-            "_parent_id"
-          ],
-          "columnsTo": [
-            "id"
-          ],
-          "onDelete": "cascade",
-          "onUpdate": "no action"
-        }
-      },
-      "compositePrimaryKeys": {},
-      "uniqueConstraints": {},
-      "policies": {},
-      "checkConstraints": {},
-      "isRLSEnabled": false
-    },
     "public.websites": {
       "name": "websites",
       "schema": "",
@@ -40909,22 +40820,6 @@
         "dots"
       ]
     },
-    "public.enum_websites_site_settings_footer_social_platform": {
-      "name": "enum_websites_site_settings_footer_social_platform",
-      "schema": "public",
-      "values": [
-        "facebook",
-        "instagram",
-        "linkedin",
-        "youtube",
-        "bluesky",
-        "mastodon",
-        "github",
-        "x",
-        "tiktok",
-        "threads"
-      ]
-    },
     "public.enum_websites_site_settings_appearance_theme": {
       "name": "enum_websites_site_settings_appearance_theme",
       "schema": "public",
@@ -41068,6 +40963,6 @@
     "tables": {},
     "columns": {}
   },
-  "id": "c2ae85e6-62e3-473c-b69d-ea5300843c6a",
+  "id": "c79968d8-2c6c-43d8-8175-30aa11c7dc45",
   "prevId": "00000000-0000-0000-0000-000000000000"
 }
