@@ -24,7 +24,7 @@
     "typecheck": "tsc -p tsconfig.typecheck.json"
   },
   "dependencies": {
-    "@eventuras/fides-auth": "1.0.0-beta.11",
+    "@eventuras/fides-auth": "1.0.0",
     "@eventuras/logger": "^0.10.0",
     "jose": "^6.3.0",
     "openid-client": "^6.9.1",
