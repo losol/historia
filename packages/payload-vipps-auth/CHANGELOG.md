@@ -1,5 +1,13 @@
 # @eventuras/payload-vipps-auth
 
+## 0.3.6
+
+### Patch Changes
+
+- 7b9c539: Use `@eventuras/fides-auth` 1.0.0, the stable release of beta.11, with newer `jose` and `openid-client`.
+- Updated dependencies [7b9c539]
+  - @eventuras/payload-oidc-auth@0.3.1
+
 ## 0.3.5
 
 ### Patch Changes

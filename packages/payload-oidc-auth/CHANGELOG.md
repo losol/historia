@@ -1,5 +1,11 @@
 # @eventuras/payload-oidc-auth
 
+## 0.3.1
+
+### Patch Changes
+
+- 7b9c539: Use `@eventuras/fides-auth` 1.0.0, the stable release of beta.11, with newer `jose` and `openid-client`.
+
 ## 0.3.0
 
 ### Minor Changes
