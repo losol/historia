@@ -1,6 +1,6 @@
 {
   "name": "@eventuras/payload-vipps-auth",
-  "version": "0.3.5",
+  "version": "0.3.6",
   "private": true,
   "description": "Vipps Login provider for @eventuras/payload-oidc-auth",
   "type": "module",

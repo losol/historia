@@ -1,5 +1,22 @@
 # @eventuras/historia
 
+## 0.35.0
+
+### Minor Changes
+
+- b45ca0a: Members can keep their progress through a course. Under each lesson, a signed-in reader can mark it completed, and undo that. The course page then offers "Fortsett kurset" (continue the course) to the first lesson they have not completed, shows how many lessons they have done, and ticks the completed lessons in the syllabus. Opening a lesson enrols them in the course, and completing the last lesson marks the enrolment complete. Visitors get a link to log in that returns to the page. Enrolments and progress are new collections under Courses in the admin, readable only by the website's admins, and they are deleted with the user, course or lesson they belong to.
+
+### Patch Changes
+
+- 7b9c539: Use `@eventuras/fides-auth` 1.0.0, the stable release of beta.11, with newer `jose` and `openid-client`.
+- fcd1b48: Courses follow three standards, written down in ADR 0012: WCAG, QTI 3.0 for questions and xAPI for learning records. A lesson's questions can be downloaded as a QTI 3.0 package (`/api/lessons/:id/qti`), with the right answers, feedback and explanations, for another learning platform. A course's enrolments and completed lessons can be downloaded as xAPI statements (`/api/courses/:id/xapi`), naming each reader by user id only. Both are linked from the sidebar in the admin. The questions go to the website's admins and editors, as lessons do through the API; the records to the website's admins only.
+  
+  Lessons are now readable through the API by the website's admins and editors only. A member of the website could read them, and so the answers to their questions; the course pages read lessons themselves and are not affected.
+- a75f9cb: Lessons get a question block: a knowledge check with an optional case in rich text (with pictures the reader can open full screen, such as an ECG), one answer or all that fit, graded on the server, with feedback and an explanation after answering.
+- Updated dependencies [7b9c539]
+  - @eventuras/payload-oidc-auth@0.3.1
+  - @eventuras/payload-vipps-auth@0.3.6
+
 ## 0.34.0
 
 ### Minor Changes
