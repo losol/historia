@@ -1,5 +1,6 @@
 import type { Field } from 'payload';
-import { externalLinkBlock, internalLinkBlock, Nav } from '@/blocks/Nav/config';
+import { externalLinkBlock, internalLinkBlock } from '@/blocks/Nav/config';
+import { footerColumnBlocks } from './footerColumns';
 
 /**
  * The footer: the site's name with a short line under it, columns of links,
@@ -22,12 +23,14 @@ export const footer: Field = {
       },
     },
     {
+      // Named for what it first held; the columns are more than links now.
       name: 'navigation',
-      label: 'Footer Navigation',
+      label: 'Columns',
       type: 'blocks',
-      blocks: [Nav],
+      blocks: footerColumnBlocks,
       admin: {
-        description: 'Columns of links. Each column can have a title.',
+        description:
+          'The columns, in order: links, text (such as an address) or the publisher. The publisher shows only where it is placed.',
       },
     },
     {

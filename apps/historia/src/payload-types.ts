@@ -391,9 +391,9 @@ export interface Website {
        */
       tagline?: string | null;
       /**
-       * Columns of links. Each column can have a title.
+       * The columns, in order: links, text (such as an address) or the publisher. The publisher shows only where it is placed.
        */
-      navigation?: NavBlock[] | null;
+      navigation?: (NavBlock | FooterTextBlock | FooterPublisherBlock)[] | null;
       /**
        * {year} is replaced by the current year. Empty: "© {year}" and the publisher, or the site title.
        */
@@ -597,6 +597,7 @@ export interface Media {
           }
       )[]
     | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1521,6 +1522,43 @@ export interface QuestionBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'question';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterTextBlock".
+ */
+export interface FooterTextBlock {
+  /**
+   * Optional heading for the column.
+   */
+  title?: string | null;
+  text: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterPublisherBlock".
+ */
+export interface FooterPublisherBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerPublisher';
 }
 /**
  * Audit log of all business events across the system
@@ -3638,6 +3676,7 @@ export interface MediaSelect<T extends boolean = true> {
   attributionUrl?: T;
   collection?: T;
   relatedContent?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -4327,6 +4366,8 @@ export interface WebsitesSelect<T extends boolean = true> {
                 | T
                 | {
                     nav?: T | NavBlockSelect<T>;
+                    footerText?: T | FooterTextBlockSelect<T>;
+                    footerPublisher?: T | FooterPublisherBlockSelect<T>;
                   };
               copyright?: T;
               bottomLinks?:
@@ -4396,6 +4437,24 @@ export interface NavBlockSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterTextBlock_select".
+ */
+export interface FooterTextBlockSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterPublisherBlock_select".
+ */
+export interface FooterPublisherBlockSelect<T extends boolean = true> {
   id?: T;
   blockName?: T;
 }

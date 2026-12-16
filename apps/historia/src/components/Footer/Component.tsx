@@ -1,12 +1,18 @@
-import { Footer as FooterUI } from '@eventuras/ratio-ui/core/Footer';
+import {
+  type FooterPublisherLabels,
+  Footer as FooterUI,
+  type Publisher,
+} from '@eventuras/ratio-ui/core/Footer';
 import Link from 'next/link';
-import { bottomLinks, type NavLink, type NavSection, navSections } from '@/components/Nav/links';
+import { bottomLinks, type NavLink, type NavSection } from '@/components/Nav/links';
+import RichText from '@/components/RichText';
 import { ThemeToggle } from '@/components/ThemeToggle';
 import { accentuate } from '@/lib/displayTitle';
 import { getPageLocale } from '@/lib/pageLocale.server';
 import { getAppearance } from '@/lib/site-settings/appearance';
 import { copyrightLine, publisherLabels } from '@/lib/site-settings/footer';
 import { getCurrentWebsite } from '@/lib/website';
+import { type FooterColumn, footerColumns } from './columns';
 import styles from './Footer.module.css';
 
 // Force dynamic rendering to ensure headers are available
@@ -41,10 +47,27 @@ function Section({ section }: { section: NavSection }) {
   return <div className={styles.column}>{items}</div>;
 }
 
+function Column({
+  column,
+  publisher,
+  labels,
+}: {
+  column: FooterColumn;
+  publisher?: Publisher;
+  labels?: FooterPublisherLabels;
+}) {
+  if (column.kind === 'links') return <Section section={column.section} />;
+  if (column.kind === 'publisher')
+    return publisher ? <FooterUI.Publisher publisher={publisher} labels={labels} /> : null;
+  const text = <RichText data={column.text} className={styles.text} />;
+  if (column.title) return <FooterUI.LinkColumn title={column.title}>{text}</FooterUI.LinkColumn>;
+  return <div className={styles.column}>{text}</div>;
+}
+
 /**
  * The website's footer, in the page's language: the site name with its
- * tagline, the publisher, columns of links, and a bottom bar with the
- * copyright, a few links and the light/dark toggle.
+ * tagline, the columns the editor has set up (links, text, the publisher), and
+ * a bottom bar with the copyright, a few links and the light/dark toggle.
  *
  * The classic style sets the name small at the head of the columns; the display
  * style sets it very large across the top. Both take the fill chosen under
@@ -68,7 +91,8 @@ export async function Footer() {
     : undefined;
 
   const tagline = settings?.tagline?.trim() || undefined;
-  const sections = navSections(settings?.navigation, locale).filter((s) => s.items.length > 0);
+  const columns = footerColumns(settings?.navigation, locale);
+  const labels = publisherLabels(locale);
   const legal = bottomLinks(settings?.bottomLinks, locale);
   const copyright = copyrightLine(settings?.copyright, {
     year: new Date().getFullYear(),
@@ -84,9 +108,8 @@ export async function Footer() {
       )}
       <div className={display ? styles.columns : styles.grid}>
         {!display && website.title && <FooterUI.Brand name={website.title} mission={tagline} />}
-        {publisher && <FooterUI.Publisher publisher={publisher} labels={publisherLabels(locale)} />}
-        {sections.map((section) => (
-          <Section key={section.key} section={section} />
+        {columns.map((column) => (
+          <Column key={column.key} column={column} publisher={publisher} labels={labels} />
         ))}
       </div>
       <FooterUI.BottomBar
