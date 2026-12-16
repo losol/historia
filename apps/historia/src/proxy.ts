@@ -1,4 +1,5 @@
 import { type NextRequest, NextResponse } from 'next/server';
+import { localeFromPath, PAGE_LOCALE_HEADER } from '@/lib/pageLocale';
 
 /**
  * Proxy to handle health checks and system paths
@@ -7,6 +8,8 @@ import { type NextRequest, NextResponse } from 'next/server';
  * 1. Allows health check endpoints to pass through
  * 2. Returns 404 for known system/bot paths without logging errors
  * 3. Prevents these requests from reaching locale validation
+ * 4. Tells the root layout, header and footer the page's language, in the
+ *    `x-historia-locale` request header (see `@/lib/pageLocale`)
  *
  * Note: In Next.js 16+, Middleware is called Proxy to better reflect its purpose.
  */
@@ -36,8 +39,13 @@ export function proxy(request: NextRequest) {
     return new NextResponse(null, { status: 404 });
   }
 
-  // Allow all other requests to continue
-  return NextResponse.next();
+  // Allow all other requests to continue, with the page's language for the
+  // components above the [locale] segment. The visitor's own value never passes.
+  const requestHeaders = new Headers(request.headers);
+  requestHeaders.delete(PAGE_LOCALE_HEADER);
+  const locale = localeFromPath(pathname);
+  if (locale) requestHeaders.set(PAGE_LOCALE_HEADER, locale);
+  return NextResponse.next({ request: { headers: requestHeaders } });
 }
 
 /**

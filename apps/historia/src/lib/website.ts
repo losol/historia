@@ -2,8 +2,9 @@ import { cache } from 'react';
 import { Logger } from '@eventuras/logger';
 import configPromise from '@payload-config';
 import { headers } from 'next/headers';
-import { getPayload } from 'payload';
+import { getPayload, type TypedLocale } from 'payload';
 import { allowedOrigins } from '@/config/allowed-origins';
+import { getPageLocale } from '@/lib/pageLocale.server';
 import type { Website } from '@/payload-types';
 import { findWebsiteForHost } from '@/utilities/findWebsiteForHost';
 import { getRequestHost } from '@/utilities/requestHost';
@@ -72,7 +73,10 @@ export async function getCurrentWebsiteId(): Promise<string | null> {
  * @returns The website object or null if headers are not available
  * @throws {Error} If host header exists but no matching website is found
  *
- * Cached per request, so the layout and the header share one lookup.
+ * Its texts are in the page's language (see `getPageLocale`), and links in its
+ * navigation carry the title, slug and resource ID of what they link to.
+ *
+ * Cached per request, so the layout, the header and the footer share one lookup.
  */
 export const getCurrentWebsite = cache(async (): Promise<Website | null> => {
   const payload = await getPayload({ config: configPromise });
@@ -101,7 +105,13 @@ export const getCurrentWebsite = cache(async (): Promise<Website | null> => {
     throw new Error(`Host ${host} is not in the allowed origins list`);
   }
 
-  const website = await findWebsiteForHost(payload, host);
+  // In the page's language, with what a navigation link needs of the documents it
+  // links to. Pages bring their own `defaultPopulate`.
+  const linked = { title: true, slug: true, resourceId: true } as const;
+  const website = await findWebsiteForHost(payload, host, {
+    locale: (await getPageLocale()) as TypedLocale,
+    populate: { articles: linked, courses: linked, products: linked },
+  });
 
   if (website) {
     logger.info({ host, websiteId: website.id, title: website.title }, 'Found website for host');

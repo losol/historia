@@ -374,6 +374,10 @@ export interface Website {
        * A soft hyphen in the site title breaks it there and sets the rest in italic.
        */
       footer?: ('classic' | 'display') | null;
+      /**
+       * Empty follows the style: default for classic, dark for display.
+       */
+      footerSurface?: ('default' | 'transparent' | 'primary' | 'secondary' | 'accent' | 'dark') | null;
     };
     header?: {
       /**
@@ -383,9 +387,64 @@ export interface Website {
     };
     footer?: {
       /**
-       * Navigation for the footer
+       * A short line under the site name, such as what the website is for.
        */
-      navigation?: NavBlock[] | null;
+      tagline?: string | null;
+      /**
+       * The columns, in order: links, text (such as an address) or the publisher. The publisher shows only where it is placed.
+       */
+      navigation?: (NavBlock | FooterTextBlock | FooterPublisherBlock)[] | null;
+      /**
+       * {year} is replaced by the current year. Empty: "© {year}" and the publisher, or the site title.
+       */
+      copyright?: string | null;
+      /**
+       * Small links next to the copyright, such as privacy and cookies.
+       */
+      bottomLinks?:
+        | (
+            | {
+                /**
+                 * Optional. If empty, uses the title of what it links to.
+                 */
+                text?: string | null;
+                /**
+                 * A page, article, course or product on this website.
+                 */
+                doc:
+                  | {
+                      relationTo: 'pages';
+                      value: string | Page;
+                    }
+                  | {
+                      relationTo: 'articles';
+                      value: string | Article;
+                    }
+                  | {
+                      relationTo: 'courses';
+                      value: string | Course;
+                    }
+                  | {
+                      relationTo: 'products';
+                      value: string | Product;
+                    };
+                id?: string | null;
+                blockName?: string | null;
+                blockType: 'internalLink';
+              }
+            | {
+                /**
+                 * Optional. If empty, uses the address without https:// and www.
+                 */
+                text?: string | null;
+                url?: string | null;
+                openInNewTab?: boolean | null;
+                id?: string | null;
+                blockName?: string | null;
+                blockType: 'externalLink';
+              }
+          )[]
+        | null;
     };
   };
   meta?: {
@@ -538,6 +597,7 @@ export interface Media {
           }
       )[]
     | null;
+  _objectKey?: string | null;
   updatedAt: string;
   createdAt: string;
   url?: string | null;
@@ -1246,16 +1306,38 @@ export interface NavBlock {
     | (
         | {
             /**
-             * Optional. If empty, uses the page title
+             * Optional. If empty, uses the title of what it links to.
              */
             text?: string | null;
-            page: string | Page;
+            /**
+             * A page, article, course or product on this website.
+             */
+            doc:
+              | {
+                  relationTo: 'pages';
+                  value: string | Page;
+                }
+              | {
+                  relationTo: 'articles';
+                  value: string | Article;
+                }
+              | {
+                  relationTo: 'courses';
+                  value: string | Course;
+                }
+              | {
+                  relationTo: 'products';
+                  value: string | Product;
+                };
             id?: string | null;
             blockName?: string | null;
             blockType: 'internalLink';
           }
         | {
-            text: string;
+            /**
+             * Optional. If empty, uses the address without https:// and www.
+             */
+            text?: string | null;
             url?: string | null;
             openInNewTab?: boolean | null;
             id?: string | null;
@@ -1273,6 +1355,210 @@ export interface NavBlock {
   id?: string | null;
   blockName?: string | null;
   blockType: 'nav';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "courses".
+ */
+export interface Course {
+  id: string;
+  tenant?: (string | null) | Website;
+  /**
+   * The title of the entry.
+   */
+  title: string;
+  lead?: string | null;
+  image?: Image;
+  story?: (ContentBlock | ImageBlock)[] | null;
+  syllabus?: CourseSyllabus;
+  /**
+   * Who can read the lessons. The course page and its list of lessons are public either way. Enrolment does not exist yet, so the lessons of an enrolled course are closed to everyone on the site until it does.
+   */
+  access?: ('public' | 'enrolled') | null;
+  /**
+   * About how long the course takes, in minutes. Leave empty to use the sum of the lessons.
+   */
+  durationMinutes?: number | null;
+  contributors?: Contributors;
+  /**
+   * What is this about?
+   */
+  topics?: (string | Topic)[] | null;
+  /**
+   * The same event in another system, such as Eventuras.
+   */
+  externalEvent?: {
+    system?: 'eventuras' | null;
+    uuid?: string | null;
+  };
+  publishedAt?: string | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  resourceId: string;
+  config?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "lessons".
+ */
+export interface Lesson {
+  id: string;
+  tenant?: (string | null) | Website;
+  /**
+   * About how long the lesson takes, in minutes.
+   */
+  durationMinutes?: number | null;
+  /**
+   * The title of the entry.
+   */
+  title: string;
+  lead?: string | null;
+  image?: Image;
+  story?: (ContentBlock | ImageBlock | QuestionBlock)[] | null;
+  courses?: {
+    docs?: (string | Course)[];
+    hasNextPage?: boolean;
+    totalDocs?: number;
+  };
+  publishedAt?: string | null;
+  slug?: string | null;
+  slugLock?: boolean | null;
+  resourceId: string;
+  config?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  meta?: {
+    title?: string | null;
+    description?: string | null;
+    /**
+     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
+     */
+    image?: (string | null) | Media;
+  };
+  updatedAt: string;
+  createdAt: string;
+  _status?: ('draft' | 'published') | null;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "QuestionBlock".
+ */
+export interface QuestionBlock {
+  question: string;
+  /**
+   * Optional: what the reader needs before the question, such as a case, with lists, links and pictures (an ECG, an X-ray) the reader can open larger. Shown above the question.
+   */
+  body?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  /**
+   * Whether the reader chooses one alternative, or every alternative that is right.
+   */
+  choice?: ('single' | 'multiple') | null;
+  alternatives: {
+    text: string;
+    correct?: boolean | null;
+    /**
+     * Optional. Shown under this alternative after answering, when the reader chose it or it was a right one they missed.
+     */
+    feedback?: string | null;
+    id?: string | null;
+  }[];
+  /**
+   * Shown to everyone after answering, right or not.
+   */
+  explanation?: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  } | null;
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'question';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterTextBlock".
+ */
+export interface FooterTextBlock {
+  /**
+   * Optional heading for the column.
+   */
+  title?: string | null;
+  text: {
+    root: {
+      type: string;
+      children: {
+        type: any;
+        version: number;
+        [k: string]: unknown;
+      }[];
+      direction: ('ltr' | 'rtl') | null;
+      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
+      indent: number;
+      version: number;
+    };
+    [k: string]: unknown;
+  };
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerText';
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterPublisherBlock".
+ */
+export interface FooterPublisherBlock {
+  id?: string | null;
+  blockName?: string | null;
+  blockType: 'footerPublisher';
 }
 /**
  * Audit log of all business events across the system
@@ -1587,173 +1873,6 @@ export interface Cart {
   customer?: (string | null) | User;
   updatedAt: string;
   createdAt: string;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "courses".
- */
-export interface Course {
-  id: string;
-  tenant?: (string | null) | Website;
-  /**
-   * The title of the entry.
-   */
-  title: string;
-  lead?: string | null;
-  image?: Image;
-  story?: (ContentBlock | ImageBlock)[] | null;
-  syllabus?: CourseSyllabus;
-  /**
-   * Who can read the lessons. The course page and its list of lessons are public either way. Enrolment does not exist yet, so the lessons of an enrolled course are closed to everyone on the site until it does.
-   */
-  access?: ('public' | 'enrolled') | null;
-  /**
-   * About how long the course takes, in minutes. Leave empty to use the sum of the lessons.
-   */
-  durationMinutes?: number | null;
-  contributors?: Contributors;
-  /**
-   * What is this about?
-   */
-  topics?: (string | Topic)[] | null;
-  /**
-   * The same event in another system, such as Eventuras.
-   */
-  externalEvent?: {
-    system?: 'eventuras' | null;
-    uuid?: string | null;
-  };
-  publishedAt?: string | null;
-  slug?: string | null;
-  slugLock?: boolean | null;
-  resourceId: string;
-  config?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-  };
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "lessons".
- */
-export interface Lesson {
-  id: string;
-  tenant?: (string | null) | Website;
-  /**
-   * About how long the lesson takes, in minutes.
-   */
-  durationMinutes?: number | null;
-  /**
-   * The title of the entry.
-   */
-  title: string;
-  lead?: string | null;
-  image?: Image;
-  story?: (ContentBlock | ImageBlock | QuestionBlock)[] | null;
-  courses?: {
-    docs?: (string | Course)[];
-    hasNextPage?: boolean;
-    totalDocs?: number;
-  };
-  publishedAt?: string | null;
-  slug?: string | null;
-  slugLock?: boolean | null;
-  resourceId: string;
-  config?:
-    | {
-        [k: string]: unknown;
-      }
-    | unknown[]
-    | string
-    | number
-    | boolean
-    | null;
-  meta?: {
-    title?: string | null;
-    description?: string | null;
-    /**
-     * Maximum upload file size: 12MB. Recommended file size for images is <500KB.
-     */
-    image?: (string | null) | Media;
-  };
-  updatedAt: string;
-  createdAt: string;
-  _status?: ('draft' | 'published') | null;
-}
-/**
- * This interface was referenced by `Config`'s JSON-Schema
- * via the `definition` "QuestionBlock".
- */
-export interface QuestionBlock {
-  question: string;
-  /**
-   * Optional: what the reader needs before the question, such as a case, with lists, links and pictures (an ECG, an X-ray) the reader can open larger. Shown above the question.
-   */
-  body?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  /**
-   * Whether the reader chooses one alternative, or every alternative that is right.
-   */
-  choice?: ('single' | 'multiple') | null;
-  alternatives: {
-    text: string;
-    correct?: boolean | null;
-    /**
-     * Optional. Shown under this alternative after answering, when the reader chose it or it was a right one they missed.
-     */
-    feedback?: string | null;
-    id?: string | null;
-  }[];
-  /**
-   * Shown to everyone after answering, right or not.
-   */
-  explanation?: {
-    root: {
-      type: string;
-      children: {
-        type: any;
-        version: number;
-        [k: string]: unknown;
-      }[];
-      direction: ('ltr' | 'rtl') | null;
-      format: 'left' | 'start' | 'center' | 'right' | 'end' | 'justify' | '';
-      indent: number;
-      version: number;
-    };
-    [k: string]: unknown;
-  } | null;
-  id?: string | null;
-  blockName?: string | null;
-  blockType: 'question';
 }
 /**
  * Who takes which course. Made when someone starts a course on the site.
@@ -3557,6 +3676,7 @@ export interface MediaSelect<T extends boolean = true> {
   attributionUrl?: T;
   collection?: T;
   relatedContent?: T;
+  _objectKey?: T;
   updatedAt?: T;
   createdAt?: T;
   url?: T;
@@ -4227,6 +4347,7 @@ export interface WebsitesSelect<T extends boolean = true> {
               theme?: T;
               colorScheme?: T;
               footer?: T;
+              footerSurface?: T;
             };
         header?:
           | T
@@ -4240,10 +4361,35 @@ export interface WebsitesSelect<T extends boolean = true> {
         footer?:
           | T
           | {
+              tagline?: T;
               navigation?:
                 | T
                 | {
                     nav?: T | NavBlockSelect<T>;
+                    footerText?: T | FooterTextBlockSelect<T>;
+                    footerPublisher?: T | FooterPublisherBlockSelect<T>;
+                  };
+              copyright?: T;
+              bottomLinks?:
+                | T
+                | {
+                    internalLink?:
+                      | T
+                      | {
+                          text?: T;
+                          doc?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
+                    externalLink?:
+                      | T
+                      | {
+                          text?: T;
+                          url?: T;
+                          openInNewTab?: T;
+                          id?: T;
+                          blockName?: T;
+                        };
                   };
             };
       };
@@ -4270,7 +4416,7 @@ export interface NavBlockSelect<T extends boolean = true> {
           | T
           | {
               text?: T;
-              page?: T;
+              doc?: T;
               id?: T;
               blockName?: T;
             };
@@ -4291,6 +4437,24 @@ export interface NavBlockSelect<T extends boolean = true> {
               blockName?: T;
             };
       };
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterTextBlock_select".
+ */
+export interface FooterTextBlockSelect<T extends boolean = true> {
+  title?: T;
+  text?: T;
+  id?: T;
+  blockName?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "FooterPublisherBlock_select".
+ */
+export interface FooterPublisherBlockSelect<T extends boolean = true> {
   id?: T;
   blockName?: T;
 }

@@ -3,6 +3,7 @@ import {
   colorSchemes,
   defaultAppearance,
   footerStyles,
+  footerSurfaces,
   themes,
 } from '@/lib/site-settings/appearance';
 
@@ -21,6 +22,15 @@ const colorSchemeLabels: Record<(typeof colorSchemes)[number], string> = {
 const footerStyleLabels: Record<(typeof footerStyles)[number], string> = {
   classic: 'Classic: site title and publisher',
   display: 'Display: a dark block with the site title very large',
+};
+
+const footerSurfaceLabels: Record<(typeof footerSurfaces)[number], string> = {
+  default: 'Default: a faint shade of the page',
+  transparent: 'Transparent: no fill',
+  primary: 'Primary: a band in the primary color',
+  secondary: 'Secondary: a band in the secondary color',
+  accent: 'Accent: a band in the accent color',
+  dark: 'Dark: a deep dark block',
 };
 
 export const appearance: Field = {
@@ -56,14 +66,31 @@ export const appearance: Field = {
       ],
     },
     {
-      name: 'footer',
-      label: 'Footer',
-      type: 'select',
-      defaultValue: defaultAppearance.footer,
-      options: footerStyles.map((value) => ({ label: footerStyleLabels[value], value })),
-      admin: {
-        description: 'A soft hyphen in the site title breaks it there and sets the rest in italic.',
-      },
+      type: 'row',
+      fields: [
+        {
+          name: 'footer',
+          label: 'Footer',
+          type: 'select',
+          defaultValue: defaultAppearance.footer,
+          options: footerStyles.map((value) => ({ label: footerStyleLabels[value], value })),
+          admin: {
+            width: '50%',
+            description:
+              'A soft hyphen in the site title breaks it there and sets the rest in italic.',
+          },
+        },
+        {
+          name: 'footerSurface',
+          label: 'Footer fill',
+          type: 'select',
+          options: footerSurfaces.map((value) => ({ label: footerSurfaceLabels[value], value })),
+          admin: {
+            width: '50%',
+            description: 'Empty follows the style: default for classic, dark for display.',
+          },
+        },
+      ],
     },
   ],
 };
