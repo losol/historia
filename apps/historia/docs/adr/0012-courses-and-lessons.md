@@ -6,9 +6,10 @@ Accepted for the data model: the two collections are registered in the Payload
 config, with the migration `20261115_202548_courses_and_lessons`. They are in
 the admin and the API, and on the site under `/{locale}/c/kurs` (see "1. Open
 courses"). Enrolment and progress are registered too, with the migration
-`20261209_222613_course_progress` (see "2. Members and progress"). Everything
-after "The road from here" is a plan, not a decision, except what a step records
-as done.
+`20261209_222613_course_progress` (see "2. Members and progress"). The
+standards courses follow are decided, and questions and learning records can be
+exported in two of them, QTI and xAPI (see "Standards"). Everything after "The
+road from here" is a plan, not a decision, except what a step records as done.
 
 ## Context
 
@@ -89,8 +90,11 @@ step 2 enrolment and progress for open courses.
   slug in `relationTo`. Making a single-collection relationship polymorphic
   after the first migration is a data conversion; having it so from the start
   costs nothing.
-- **Lessons are closed to visitors in the API** (`read: authenticated`, which
-  the multi-tenant plugin narrows to people with a role on the website). A
+- **Lessons are closed in the API to all but those who write them**, the
+  website's admins and editors. It was `read: authenticated` at first, which the
+  multi-tenant plugin narrows to people with a role on the website; once lessons
+  held the answers to their questions (step 3), a member of the website could
+  read them there, so it is now the same rule as for writing. A
   lesson can be in a public course and an enrolled one, so no rule on the lesson
   itself can say who may read it. The course route checks the course and then
   reads the lesson with the Local API. Opening this later is easy; closing it
@@ -161,6 +165,114 @@ Found in those runs, and the first things to fix:
    two articles can. The lesson's URL carries its `resourceId`, as the other
    content does, and the route finds it by that among the lessons of the course
    in the URL. A wrong or old slug redirects to the right one.
+
+## Standards
+
+Courses follow a standard where it costs little now and would cost a migration
+later. Three are decided; the rest wait until something needs them.
+
+### Accessibility: WCAG, by law
+
+The Norwegian regulation on universal design of ICT requires WCAG 2.1 AA of the
+course pages as of the rest of the site, and the aim is 2.2. Questions and tests
+are where it most often fails: where focus goes after an answer, time limits,
+colour as the only signal, and what a screen reader hears. The question block
+was built to it (step 3), and tests must be too: no time limit without a way to
+extend it, and a verdict that is announced.
+
+### Questions: QTI 3.0
+
+Historia does not run QTI (1EdTech's Question and Test Interoperability), but a
+question here must be one QTI can express, so questions can leave Historia and,
+one day, arrive. How the question block maps:
+
+| Historia                      | QTI 3.0                                                                                                       |
+| ----------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| A `question` block            | A `qti-assessment-item` with one `qti-choice-interaction`                                                     |
+| "One answer" / "All that fit" | `max-choices` 1 / 0; a response of cardinality `single` / `multiple`, base type `identifier`                  |
+| The question line             | `qti-prompt`                                                                                                  |
+| The case                      | XHTML in `qti-item-body` before the interaction; a `questionPicture` is an `img` with its own description     |
+| The alternatives, and "Right" | `qti-simple-choice`; the right ones are the `qti-correct-response`                                            |
+| An alternative's feedback     | `qti-feedback-inline`, shown on the alternatives chosen and on the right ones                                 |
+| The explanation               | `qti-modal-feedback`, shown after any answer                                                                  |
+| The score                     | 1 for an answer that matches exactly, otherwise 0, as `match_correct` scores. "Partly" is feedback, not score |
+| A lesson's questions          | A `qti-assessment-test`, one section in the lesson's order, `SCORE` as the sum                                |
+
+New kinds of question take QTI's interactions and names (order, match, text
+entry), not kinds of Historia's own. Tests score each question as its QTI item
+does, all or nothing, unless partial credit is decided later, with a QTI
+`qti-mapping`.
+
+Done: `GET /api/lessons/:id/qti?locale=no` (`&draft=true` for the draft) gives
+the lesson's questions as a QTI 3.0 package, a zip with the manifest, the test
+and one item per question (`lib/courses/qti`, `collections/Lessons/qtiExport`).
+It holds the answer key, so the lesson is read with the collection's own access,
+which keeps it to the website's admins and editors. The lesson's sidebar in the
+admin links to it. Identifiers are Payload's ids with a prefix (`Q_`, `C_`,
+`F_`, `T_`), and pictures are linked, not packed. A question that cannot be
+graded yet (a draft without a right alternative) is left out. The files are
+well-formed XML and follow QTI 3.0's reference items; they have not been
+validated against 1EdTech's schemas or imported into another platform yet.
+
+### Learning records: xAPI
+
+Enrolments, completed lessons and, with tests, answers are shaped as xAPI
+statements (xAPI 2.0, IEEE 9274.1.1), so a learning record store (LRS) or a
+member's own copy can take them without Historia changing its model:
+
+- **The reader is an account on the website**: `account.homePage` is its origin
+  and `account.name` the user's id. Never an e-mail address or a name.
+- **Activities are named by `resourceId`**, under the website's origin and
+  independent of slugs and of the course a lesson is read in:
+  `/xapi/courses/{resourceId}`, `/xapi/lessons/{resourceId}` and
+  `/xapi/lessons/{resourceId}/questions/{blockId}`, typed with ADL's `course`,
+  `lesson` and `cmi.interaction`.
+- **Verbs from ADL's registry:** `registered` (an enrolment), `completed` (a
+  lesson, a course), `answered` (a question), and `passed` or `failed` (a test).
+- **An enrolment's id is the statements' `registration`**: one person taking one
+  course.
+- **Statement ids are UUID version 5** from the row, the verb and, for a
+  completion, its date, so the same record gives the same statement and an LRS
+  can drop repeats.
+- **A question is a `choice` interaction** whose `correctResponsesPattern` and
+  `response` are the alternatives' ids joined with `[,]`, scored as its QTI item
+  scores. QTI and xAPI agree on what a right answer is and what it is worth.
+
+Done: `GET /api/courses/:id/xapi?locale=no` gives the course's records as
+statements, oldest first (`lib/courses/xapi`, `collections/Courses/xapiExport`).
+A lesson the reader completed in another course that
+shares it is done here too, as progress is per lesson; it comes with the course
+it was done in as its parent, and the same statement id as in that course's
+export. They are personal data, so they are read with the access of
+`enrollments` and `progress`, which keeps them to the website's admins. The course's sidebar in
+the admin links to it. It is a snapshot of the records as they are: an undone
+lesson is not there, and nothing says it was once done. Sending statements as
+things happen, with a voiding statement for an undo, waits for a record store.
+
+For tests (step 3), a stored answer should hold what an `answered` statement
+needs (`answeredStatement` is written for it): the alternatives chosen, the
+score and the maximum, success, when, the attempt and the enrolment.
+
+### Later, when something needs them
+
+- **Certificates:** Open Badges 3.0 or W3C Verifiable Credentials, so a
+  certificate can be checked by machine (step 4, open question 5).
+- **Search:** schema.org `Course`, `LearningResource` and `Quiz` in the pages.
+- **Courses approved for doctors' training:** if a course is to count towards
+  further or specialist training, the requirements of the Norwegian Medical
+  Association and the Directorate of Health for tests, pass marks and
+  documentation decide the test model. They are not researched here; check them
+  before settling tests.
+- **Privacy:** stored answers are personal data about named professionals. What
+  is stored, for how long and who sees it is decided before tests store anything.
+
+### Not followed
+
+- **SCORM and cmi5:** packages for running a course inside another learning
+  platform. Historia is where courses are made and read.
+- **LTI 1.3:** for courses embedded in Canvas or Moodle, or tools embedded here.
+  Not until someone asks.
+- **IMS Common Cartridge and Caliper:** nothing to gain here.
 
 ## The road from here
 
@@ -242,8 +354,8 @@ Not done: a page that lists a member's courses ("My courses"), and scores and
 attempts on a progress row, which come with tests in step 3. A course for
 enrolled participants keeps no progress until step 4 opens its lessons.
 
-Progress is still shaped so each change could be sent as an xAPI statement
-(actor, verb, object, timestamp) if a record store is ever wanted. Both
+Progress is shaped so each change can be said as an xAPI statement, and the
+course's records can be exported as statements (see "Standards"). Both
 collections hold personal data about named professionals: readable by the
 person themself and by admins of the website, never by other members.
 
@@ -271,8 +383,9 @@ Done for knowledge checks:
 - **The page holds the case, the question and the alternatives only.** The
   block's component runs on the server, renders the case, and hands the browser
   `questionView`, which leaves out which alternatives are right, the feedback and the explanation.
-  Lessons are not readable through the API by visitors (see above), so that is
-  the only way the block reaches the browser.
+  Lessons are readable through the API only by the website's admins and
+  editors (see above), so that is the only way the block reaches a reader's
+  browser.
 - **The server grades** (`app/actions/questions.tsx`, through
   `lib/courses/answers.ts`). It reads the lesson the way the page does: through
   the course in the page's URL, on this website, published, or its draft in an
@@ -284,10 +397,13 @@ Done for knowledge checks:
   right;** after a right answer there is nothing to try again, and focus moves
   to the explanation. Nothing is stored: a knowledge check is practice, not a
   record.
-- **Checked for leaks** with a visitor, a signed-in member without a role, and
-  an admin as control: the page, its RSC payload, the JS bundles, the REST API
-  (lessons, their versions, courses at any depth) and GraphQL. Only the admin
-  sees the answer key, through the API.
+- **Checked for leaks** with a visitor, a signed-in user without a role, a
+  member of the website, and an admin as control: the page, its RSC payload,
+  the JS bundles, the REST API (lessons, their versions, courses at any depth)
+  and GraphQL. Only the admin sees the answer key, through the API. The member
+  of the website was added later: lessons were readable to them through the API
+  until reading was narrowed to admins and editors (see "Why it is shaped this
+  way").
 - **After answering**, the alternatives show what was right, chosen or missed,
   with the author's feedback, and the explanation follows in a callout. The
   alternatives are a ratio-ui `ChoiceGroup`, and the explanation is a ratio-ui
@@ -308,7 +424,9 @@ bank of questions drawn at random.
 
 A test needs what a knowledge check does not: the answers stored, as a score
 and attempts on the reader's progress row, and the lesson completed only when
-the score reaches the pass mark. Answering a test would then ask for a
+the score reaches the pass mark. Each question scores as its QTI item does, and
+a stored answer holds what an xAPI `answered` statement needs (see
+"Standards"). Answering a test would then ask for a
 signed-in reader, as marking a lesson does now.
 
 A course is complete when every step in its syllabus is.
