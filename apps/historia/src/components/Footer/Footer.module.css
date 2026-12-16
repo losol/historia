@@ -1,4 +1,12 @@
-/* The display footer: publisher and navigation under a rule below the large title. */
+/* Classic: the site name, the publisher and the link columns side by side. */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: 2rem clamp(1.5rem, 5vw, 4rem);
+  padding-bottom: 2rem;
+}
+
+/* Display: publisher and navigation under a rule below the large title. */
 .columns {
   display: flex;
   flex-wrap: wrap;
@@ -7,4 +15,47 @@
   padding-top: 1.75rem;
   padding-bottom: 1.5rem;
   border-top: 1px solid var(--border-2);
+}
+
+/* A section without a title: ratio-ui's column, without the heading. */
+.column {
+  display: flex;
+  flex-direction: column;
+}
+
+.separator-line {
+  display: block;
+  margin: 0.5rem 0;
+  border-top: 1px solid var(--border-2);
+}
+
+.separator-space {
+  display: block;
+  height: 1rem;
+}
+
+.separator-dots {
+  display: block;
+  padding: 0.25rem 0;
+  color: var(--text-subtle);
+  letter-spacing: 0.3em;
+}
+
+.separator-dots::before {
+  content: "•••";
+}
+
+.copyright {
+  font-size: 0.8125rem;
+  color: var(--text-muted);
+}
+
+/*
+ * On a band in a brand color ratio-ui re-derives the text, but the icon
+ * buttons keep the page's card behind them: light icons on white. Let the band
+ * show through until ratio-ui does it.
+ */
+footer:is([data-surface="primary"], [data-surface="secondary"], [data-surface="accent"])
+  .socialItem {
+  background: transparent;
 }

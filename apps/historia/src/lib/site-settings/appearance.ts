@@ -22,16 +22,38 @@ export type SiteColorScheme = (typeof colorSchemes)[number];
 export const footerStyles = ['classic', 'display'] as const;
 export type SiteFooterStyle = (typeof footerStyles)[number];
 
+/**
+ * The footer's fill, ratio-ui's `FooterSurface`: a faint press on the page,
+ * none, a band in a brand color, or a deep dark block. Unset, it follows the
+ * style: `default` for classic, `dark` for display.
+ */
+export const footerSurfaces = [
+  'default',
+  'transparent',
+  'primary',
+  'secondary',
+  'accent',
+  'dark',
+] as const;
+export type SiteFooterSurface = (typeof footerSurfaces)[number];
+
+const defaultFooterSurface: Record<SiteFooterStyle, SiteFooterSurface> = {
+  classic: 'default',
+  display: 'dark',
+};
+
 export type Appearance = {
   theme: SiteTheme;
   colorScheme: SiteColorScheme;
   footer: SiteFooterStyle;
+  footerSurface: SiteFooterSurface;
 };
 
 export const defaultAppearance: Appearance = {
   theme: 'default',
   colorScheme: 'both',
   footer: 'classic',
+  footerSurface: 'default',
 };
 
 const isOneOf = <T extends string>(values: readonly T[], value: unknown): value is T =>
@@ -40,14 +62,18 @@ const isOneOf = <T extends string>(values: readonly T[], value: unknown): value 
 /** The website's appearance, with defaults for anything unset or no longer offered. */
 export function getAppearance(website: Pick<Website, 'siteSettings'> | null): Appearance {
   const appearance = website?.siteSettings?.appearance;
+  const footer = isOneOf(footerStyles, appearance?.footer)
+    ? appearance.footer
+    : defaultAppearance.footer;
   return {
     theme: isOneOf(themes, appearance?.theme) ? appearance.theme : defaultAppearance.theme,
     colorScheme: isOneOf(colorSchemes, appearance?.colorScheme)
       ? appearance.colorScheme
       : defaultAppearance.colorScheme,
-    footer: isOneOf(footerStyles, appearance?.footer)
-      ? appearance.footer
-      : defaultAppearance.footer,
+    footer,
+    footerSurface: isOneOf(footerSurfaces, appearance?.footerSurface)
+      ? appearance.footerSurface
+      : defaultFooterSurface[footer],
   };
 }
 

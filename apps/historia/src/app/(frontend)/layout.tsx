@@ -6,6 +6,7 @@ import { AdminBar } from '@/components/AdminBar';
 import { Footer } from '@/components/Footer/Component';
 import { SentryConfigMeta } from '@/components/SentryConfigMeta';
 import { Header } from '@/Header/Component';
+import { getPageLocale } from '@/lib/pageLocale.server';
 import { getAppearance, htmlThemeAttributes } from '@/lib/site-settings/appearance';
 import { getCurrentWebsite } from '@/lib/website';
 import { Providers } from '@/providers';
@@ -44,13 +45,12 @@ export async function generateMetadata(): Promise<Metadata> {
 
 type RootLayoutProps = {
   children: React.ReactNode;
-  params?: Promise<{ locale?: string }>;
 };
 
-export default async function RootLayout({ children, params }: Readonly<RootLayoutProps>) {
+export default async function RootLayout({ children }: Readonly<RootLayoutProps>) {
   const { isEnabled } = await draftMode();
-  const resolvedParams = params ? await params : {};
-  const locale = resolvedParams.locale || process.env.NEXT_PUBLIC_CMS_DEFAULT_LOCALE || 'no';
+  // The root layout is above [locale], so its params never hold the locale.
+  const locale = await getPageLocale();
   // Cached per request: the header and footer read the same website.
   const website = await getCurrentWebsite();
   const appearance = getAppearance(website);
