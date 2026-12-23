@@ -1,5 +1,12 @@
 # @eventuras/payload-vipps-auth
 
+## 0.3.7
+
+### Patch Changes
+
+- Updated dependencies [a2277d0]
+  - @eventuras/payload-oidc-auth@0.3.2
+
 ## 0.3.6
 
 ### Patch Changes
