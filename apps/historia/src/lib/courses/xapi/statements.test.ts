@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { QuestionBlock } from '@/payload-types';
 import {
   answeredStatement,
+  attemptStatements,
   byTimestamp,
   courseActivity,
   enrollmentStatements,
@@ -163,6 +164,53 @@ describe('answeredStatement', () => {
       grade: { verdict: 'partly' },
     });
     expect(statement.result).toMatchObject({ success: false, score: { raw: 0 } });
+  });
+});
+
+describe('attemptStatements', () => {
+  const attempt = {
+    id: 'att1',
+    userId: 'u1',
+    score: 50,
+    passed: false,
+    submittedAt: '2026-12-23T10:00:00.000Z',
+    results: [
+      { question: 'q1', chosen: ['a', 'b'], verdict: 'correct' as const },
+      { question: 'gone', chosen: ['x'], verdict: 'wrong' as const },
+    ],
+  };
+  const question: QuestionBlock = { ...block, choice: 'multiple', blockType: 'question' };
+  const test = { ...lesson, story: [question] };
+
+  it('says what was answered, and that the test was failed, with the score', () => {
+    const statements = attemptStatements(site, course, test, attempt, 'enr1');
+    expect(statements.map((statement) => statement.verb.id)).toEqual([
+      VERBS.answered.id,
+      VERBS.failed.id,
+    ]);
+    const [answered, failed] = statements;
+    expect(answered.result).toMatchObject({ response: 'a[,]b', success: true });
+    expect(answered.id).toBe(statementId('answer:att1:q1'));
+    expect(failed).toMatchObject({
+      id: statementId('attempt:att1'),
+      object: { id: 'https://example.org/xapi/lessons/les456' },
+      result: { success: false, completion: true, score: { scaled: 0.5, raw: 50, max: 100 } },
+      context: {
+        registration: 'enr1',
+        contextActivities: { parent: [{ id: 'https://example.org/xapi/courses/abc123' }] },
+      },
+      timestamp: '2026-12-23T10:00:00.000Z',
+    });
+  });
+
+  it('says passed for a pass, without a course when it is gone', () => {
+    const [, passed] = attemptStatements(site, null, test, {
+      ...attempt,
+      passed: true,
+      score: 100,
+    });
+    expect(passed.verb).toBe(VERBS.passed);
+    expect(passed.context?.contextActivities).toBeUndefined();
   });
 });
 

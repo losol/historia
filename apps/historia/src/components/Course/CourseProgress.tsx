@@ -29,6 +29,8 @@ type ProgressContextValue = {
   saving: boolean;
   failed: boolean;
   setCompleted: (lessonResourceId: string, completed: boolean) => void;
+  /** A lesson the server has completed, such as a test just passed: shown without asking again. */
+  noteCompleted: (lessonResourceId: string) => void;
 };
 
 const ProgressContext = createContext<ProgressContextValue | null>(null);
@@ -99,19 +101,35 @@ export function CourseProgressProvider({
     [courseResourceId, locale],
   );
 
+  const noteCompleted = useCallback((lessonResourceId: string) => {
+    setProgress((current) =>
+      current && 'completed' in current && !current.completed.includes(lessonResourceId)
+        ? { ...current, completed: [...current.completed, lessonResourceId] }
+        : current,
+    );
+  }, []);
+
   return (
     <ProgressContext.Provider
-      value={{ locale, progress, completed: completedOf(progress), saving, failed, setCompleted }}
+      value={{
+        locale,
+        progress,
+        completed: completedOf(progress),
+        saving,
+        failed,
+        setCompleted,
+        noteCompleted,
+      }}
     >
       {children}
     </ProgressContext.Provider>
   );
 }
 
-const useProgress = () => useContext(ProgressContext);
+export const useProgress = () => useContext(ProgressContext);
 
 /** Where a login should come back to: this page. */
-function useLoginHref(): string {
+export function useLoginHref(): string {
   const pathname = usePathname();
   return `/admin/login?redirect=${encodeURIComponent(pathname)}`;
 }

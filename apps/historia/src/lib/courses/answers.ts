@@ -5,13 +5,15 @@ import type { QuestionBlock } from '@/payload-types';
 import { findLesson } from './queries';
 import { type Grade, gradeAnswer } from './questions';
 import { openCourse, RESOURCE_ID } from './readerProgress';
+import { isTest } from './tests';
 
 /**
  * Grading a question in a lesson. The page has only the question and the
  * alternatives; which are right, the feedback and the explanation are read here,
  * from the lesson as the page showed it: through its course, on this website,
  * published, or its draft in an editor's preview. Anyone the lesson is open to
- * may answer; nothing is stored.
+ * may answer; nothing is stored. Not for a test, whose questions are graded
+ * together (`./testAttempts`).
  */
 
 /** A block or alternative id, as Payload makes them (a 24-character hex id). */
@@ -45,6 +47,9 @@ export async function answerQuestion(args: AnswerArgs): Promise<Graded | null> {
   if (!step) return null;
 
   const doc = await findLesson(step.id, locale as string, draft);
+  // A test's questions are graded together when it is handed in, and their
+  // answers shown only after (`./testAttempts`); one at a time would give them away.
+  if (isTest(doc)) return null;
   const block = doc?.story?.find(
     (candidate): candidate is QuestionBlock =>
       candidate.blockType === 'question' && candidate.id === question,

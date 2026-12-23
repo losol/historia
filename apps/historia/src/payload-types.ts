@@ -126,6 +126,7 @@ export interface Config {
     places: Place;
     products: Product;
     progress: Progress;
+    attempts: Attempt;
     quotes: Quote;
     shipments: Shipment;
     sources: Source;
@@ -178,6 +179,7 @@ export interface Config {
     places: PlacesSelect<false> | PlacesSelect<true>;
     products: ProductsSelect<false> | ProductsSelect<true>;
     progress: ProgressSelect<false> | ProgressSelect<true>;
+    attempts: AttemptsSelect<false> | AttemptsSelect<true>;
     quotes: QuotesSelect<false> | QuotesSelect<true>;
     shipments: ShipmentsSelect<false> | ShipmentsSelect<true>;
     sources: SourcesSelect<false> | SourcesSelect<true>;
@@ -1428,6 +1430,18 @@ export interface Lesson {
    */
   durationMinutes?: number | null;
   /**
+   * A test is graded as a whole when the reader hands it in. Its questions are the question blocks in the story.
+   */
+  completion: 'viewed' | 'passed';
+  /**
+   * The share of questions that must be answered right to pass.
+   */
+  passMark?: number | null;
+  /**
+   * How many times a reader may hand it in. Empty: as many as they need. The right answers are shown once they pass or have no attempts left.
+   */
+  maxAttempts?: number | null;
+  /**
    * The title of the entry.
    */
   title: string;
@@ -2146,6 +2160,49 @@ export interface Progress {
    */
   course?: (string | null) | Course;
   completedAt: string;
+  updatedAt: string;
+  createdAt: string;
+}
+/**
+ * Each attempt at a test, with its score and answers.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attempts".
+ */
+export interface Attempt {
+  id: string;
+  tenant?: (string | null) | Website;
+  user: string | User;
+  lesson: string | Lesson;
+  /**
+   * The course the test was taken in.
+   */
+  course?: (string | null) | Course;
+  /**
+   * Per cent of the questions answered right.
+   */
+  score: number;
+  /**
+   * Whether the score reached the pass mark the test had then.
+   */
+  passed?: boolean | null;
+  /**
+   * The pass mark when the attempt was made, in per cent.
+   */
+  passMark?: number | null;
+  /**
+   * Each question with the alternatives chosen and whether the answer was right.
+   */
+  answers?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  submittedAt: string;
   updatedAt: string;
   createdAt: string;
 }
@@ -3119,6 +3176,10 @@ export interface PayloadLockedDocument {
         value: string | Progress;
       } | null)
     | ({
+        relationTo: 'attempts';
+        value: string | Attempt;
+      } | null)
+    | ({
         relationTo: 'quotes';
         value: string | Quote;
       } | null)
@@ -3605,6 +3666,9 @@ export interface InstructionSectionBlockSelect<T extends boolean = true> {
 export interface LessonsSelect<T extends boolean = true> {
   tenant?: T;
   durationMinutes?: T;
+  completion?: T;
+  passMark?: T;
+  maxAttempts?: T;
   title?: T;
   lead?: T;
   image?: T | ImageSelect<T>;
@@ -4050,6 +4114,23 @@ export interface ProgressSelect<T extends boolean = true> {
   lesson?: T;
   course?: T;
   completedAt?: T;
+  updatedAt?: T;
+  createdAt?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "attempts_select".
+ */
+export interface AttemptsSelect<T extends boolean = true> {
+  tenant?: T;
+  user?: T;
+  lesson?: T;
+  course?: T;
+  score?: T;
+  passed?: T;
+  passMark?: T;
+  answers?: T;
+  submittedAt?: T;
   updatedAt?: T;
   createdAt?: T;
 }
@@ -4899,6 +4980,7 @@ export interface TaskCreateCollectionExport {
       | 'places'
       | 'products'
       | 'progress'
+      | 'attempts'
       | 'quotes'
       | 'shipments'
       | 'sources'

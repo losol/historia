@@ -28,6 +28,7 @@ const labels = {
     completedMark: 'fullført',
     saveFailed: 'Fremdriften ble ikke lagret. Prøv igjen.',
     question: 'Spørsmål',
+    questionOf: (number: number, total: number) => `Spørsmål ${number} av ${total}`,
     chooseOne: 'Velg ett svar',
     chooseAll: 'Velg alle som stemmer',
     answer: 'Svar',
@@ -52,6 +53,33 @@ const labels = {
     openOriginal: 'Åpne bildet i ny fane',
     actualSize: 'Faktisk størrelse',
     fitToScreen: 'Tilpass skjermen',
+    test: 'Test',
+    testFacts: (passMark: number, maxAttempts: number | null) =>
+      [
+        `Bestått ved ${passMark} % riktige`,
+        maxAttempts ? (maxAttempts === 1 ? 'ett forsøk' : `${maxAttempts} forsøk`) : null,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    answered: (count: number, total: number) => `${count} av ${total} besvart`,
+    handIn: 'Lever testen',
+    handingIn: 'Retter …',
+    unanswered: 'Spørsmål du ikke svarer på, teller som feil.',
+    passed: 'Bestått',
+    notPassed: 'Ikke bestått',
+    score: (score: number) => `${score} % riktige`,
+    passedSaid: (score: number) => `Du bestod med ${score} % riktige. Leksjonen er fullført.`,
+    failedSaid: (score: number, passMark: number) =>
+      `Du fikk ${score} % riktige. Du trenger ${passMark} % for å bestå.`,
+    attemptsLeft: (left: number) =>
+      left === 1 ? 'Du har ett forsøk igjen.' : `Du har ${left} forsøk igjen.`,
+    noAttemptsLeft: 'Du har brukt alle forsøkene. Her er de riktige svarene.',
+    answersAfterPassing: 'De riktige svarene vises når du har bestått.',
+    retake: 'Ta testen på nytt',
+    signInToTest: 'Logg inn for å ta testen',
+    testPreview: 'Forhåndsvisning: testen rettes, men ingenting lagres.',
+    handInFailed: 'Testen kom ikke fram. Prøv igjen.',
+    testUnavailable: 'Testen kan ikke leveres nå. Last siden på nytt.',
   },
   en: {
     contents: 'Contents',
@@ -78,6 +106,7 @@ const labels = {
     completedMark: 'completed',
     saveFailed: 'Your progress was not saved. Try again.',
     question: 'Question',
+    questionOf: (number: number, total: number) => `Question ${number} of ${total}`,
     chooseOne: 'Choose one answer',
     chooseAll: 'Choose all that fit',
     answer: 'Answer',
@@ -102,6 +131,33 @@ const labels = {
     openOriginal: 'Open the picture in a new tab',
     actualSize: 'Actual size',
     fitToScreen: 'Fit to screen',
+    test: 'Test',
+    testFacts: (passMark: number, maxAttempts: number | null) =>
+      [
+        `Passed with ${passMark} % right`,
+        maxAttempts ? (maxAttempts === 1 ? 'one attempt' : `${maxAttempts} attempts`) : null,
+      ]
+        .filter(Boolean)
+        .join(' · '),
+    answered: (count: number, total: number) => `${count} of ${total} answered`,
+    handIn: 'Hand in the test',
+    handingIn: 'Grading …',
+    unanswered: 'Questions you leave out count as wrong.',
+    passed: 'Passed',
+    notPassed: 'Not passed',
+    score: (score: number) => `${score} % right`,
+    passedSaid: (score: number) => `You passed with ${score} % right. The lesson is completed.`,
+    failedSaid: (score: number, passMark: number) =>
+      `You got ${score} % right. You need ${passMark} % to pass.`,
+    attemptsLeft: (left: number) =>
+      left === 1 ? 'You have one attempt left.' : `You have ${left} attempts left.`,
+    noAttemptsLeft: 'You have used all your attempts. Here are the right answers.',
+    answersAfterPassing: 'The right answers are shown once you have passed.',
+    retake: 'Take the test again',
+    signInToTest: 'Log in to take the test',
+    testPreview: 'Preview: the test is graded, and nothing is stored.',
+    handInFailed: 'The test did not get through. Try again.',
+    testUnavailable: 'The test cannot be handed in now. Reload the page.',
   },
 };
 

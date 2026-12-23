@@ -26,7 +26,7 @@ import { type CourseStep, syllabusLessonIds } from './syllabus';
 export const RESOURCE_ID = /^[A-Za-z0-9_-]{1,64}$/;
 
 /** The user who is logged in on this site, or null. */
-async function member(payload: Payload): Promise<User | null> {
+export async function member(payload: Payload): Promise<User | null> {
   const { user } = await payload.auth({ headers: await headers() });
   return user && user.collection === 'users' ? (user as User) : null;
 }
@@ -115,24 +115,39 @@ export async function markLesson(
 
   const open = await openCourse(payload, courseResourceId, locale);
   const lesson = open?.steps.find((step) => step.resourceId === lessonResourceId);
-  if (!open || !lesson || typeof completed !== 'boolean') {
+  // A test is completed by passing it, never by a mark (`./testAttempts`).
+  if (!open || !lesson || typeof completed !== 'boolean' || lesson.completion === 'passed') {
     return { signedIn: true, unavailable: true };
   }
   const person = { userId: user.id, websiteId: open.websiteId };
 
   await ensureEnrollment(payload, person, open.course.id);
   await recordLesson(payload, person, { courseId: open.course.id, lessonId: lesson.id, completed });
+  const done = await reconcileCourses(payload, person, open, lesson.id, locale as string);
+  return { signedIn: true, completed: asResourceIds(open.steps, done) };
+}
 
-  const done = await completedLessons(payload, user.id, ids(open.steps));
-  await reconcileEnrollment(payload, user.id, open.course.id, ids(open.steps), done);
+/**
+ * After a lesson was completed or not: brings the enrolment's `completedAt` in
+ * line in this course and in every other course of the person's on this
+ * website that holds the lesson. Returns the completed lessons of this course.
+ */
+export async function reconcileCourses(
+  payload: Payload,
+  person: { userId: string; websiteId: string },
+  open: OpenCourse,
+  lessonId: string,
+  locale: string,
+): Promise<Set<string>> {
+  const done = await completedLessons(payload, person.userId, ids(open.steps));
+  await reconcileEnrollment(payload, person.userId, open.course.id, ids(open.steps), done);
 
   const others = (await enrolledCourseIds(payload, person)).filter((id) => id !== open.course.id);
-  for (const other of await findCoursesById(others, locale as string)) {
-    if (!syllabusLessonIds(other.syllabus).includes(lesson.id)) continue;
-    const { steps } = await courseOutline(other, locale as string, false);
-    const otherDone = await completedLessons(payload, user.id, ids(steps));
-    await reconcileEnrollment(payload, user.id, other.id, ids(steps), otherDone);
+  for (const other of await findCoursesById(others, locale)) {
+    if (!syllabusLessonIds(other.syllabus).includes(lessonId)) continue;
+    const { steps } = await courseOutline(other, locale, false);
+    const otherDone = await completedLessons(payload, person.userId, ids(steps));
+    await reconcileEnrollment(payload, person.userId, other.id, ids(steps), otherDone);
   }
-
-  return { signedIn: true, completed: asResourceIds(open.steps, done) };
+  return done;
 }

@@ -182,3 +182,57 @@ a.stepTitle:focus-visible {
   margin: 0;
   color: var(--color-error-600);
 }
+
+/* A test's panel under its story: hand it in, and how it went. */
+.testPanel {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border-1);
+}
+
+.testResult {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1rem;
+  outline: none;
+}
+
+.testScore {
+  margin: 0;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.testSaid {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+.testActions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+}
+
+.testNote {
+  margin: 0;
+  font-size: 0.9375rem;
+  color: var(--text-muted);
+}
+
+/* "Test" by a test's title in the syllabus, and the facts above a test. */
+.testTag {
+  flex: none;
+  padding: 0.05rem 0.45rem;
+  border: 1px solid var(--border-2);
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: var(--text-muted);
+}

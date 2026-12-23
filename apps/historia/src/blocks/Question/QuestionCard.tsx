@@ -9,6 +9,7 @@ import { ChoiceGroup } from '@eventuras/ratio-ui/forms/ChoiceGroup';
 import { shake, sparkles, useFx } from '@eventuras/ratio-ui/fx';
 import { type AnswerResult, answer } from '@/app/actions/questions';
 import { useLessonPlace } from '@/components/Course/LessonContext';
+import { useTest } from '@/components/Course/Test';
 import { courseLabels } from '@/lib/courses/labels';
 import type { QuestionView, Verdict } from '@/lib/courses/questions';
 import styles from './Question.module.css';
@@ -48,6 +49,10 @@ function markOf(id: string, chosen: readonly string[], graded: Graded | null): M
  * A right answer throws a few sparkles, a wrong one shakes the card, and the
  * explanation follows. A reader may try again until they get it right: nothing
  * is stored.
+ *
+ * In a test it is answered with the others: the choices go to the test, which
+ * hands them in together, and the verdict, and later the right answer, come
+ * back from it (`components/Course/Test`).
  */
 export function QuestionCard({
   view,
@@ -61,12 +66,19 @@ export function QuestionCard({
 }>) {
   const t = courseLabels(locale);
   const place = useLessonPlace();
+  const test = useTest();
   const fx = useFx();
   const id = useId();
   const card = useRef<HTMLElement>(null);
 
-  const [chosen, setChosen] = useState<string[]>([]);
-  const [graded, setGraded] = useState<Graded | null>(null);
+  const [ownChosen, setChosen] = useState<string[]>([]);
+  const [ownGraded, setGraded] = useState<Graded | null>(null);
+  const chosen = test ? test.chosenOf(view.id) : ownChosen;
+  // In a test the alternatives are marked only once the answers may be shown;
+  // until then the stamp alone says how the question went.
+  const graded = test ? test.shownOf(view.id) : ownGraded;
+  const verdict = test ? test.verdictOf(view.id) : (ownGraded?.verdict ?? null);
+  const number = test ? test.questionIds.indexOf(view.id) + 1 : 0;
   const [problem, setProblem] = useState<'failed' | 'unavailable' | null>(null);
   const [checking, startChecking] = useTransition();
   // After "Try again" the button turns back into "Answer", disabled until a
@@ -95,6 +107,7 @@ export function QuestionCard({
   const solved = graded?.verdict === 'correct';
 
   const choose = (next: string[]) => {
+    if (test) return test.choose(view.id, next);
     setProblem(null);
     setChosen(next);
   };
@@ -180,21 +193,23 @@ export function QuestionCard({
 
   // Read-only once graded and while the answer is checked: the tiles stay as
   // they are, and can still be reached and read.
-  const readOnly = graded !== null || checking;
+  const readOnly = test ? !test.open : graded !== null || checking;
 
   return (
     <section
       ref={card}
       tabIndex={-1}
       className={styles.card}
-      data-verdict={graded?.verdict}
+      data-verdict={verdict ?? undefined}
       aria-labelledby={`${id}-question`}
     >
       <div className={styles.head}>
-        <span className={styles.eyebrow}>{t.question}</span>
-        {graded && (
-          <Stamp tone={STAMP_TONE[graded.verdict]} size="md" decorative className="animate-land">
-            {t.verdict[graded.verdict]}
+        <span className={styles.eyebrow}>
+          {number > 0 ? t.questionOf(number, test?.questionIds.length ?? 0) : t.question}
+        </span>
+        {verdict && (
+          <Stamp tone={STAMP_TONE[verdict]} size="md" decorative className="animate-land">
+            {t.verdict[verdict]}
           </Stamp>
         )}
       </div>
@@ -223,7 +238,7 @@ export function QuestionCard({
       )}
 
       <p className="sr-only" role="status">
-        {graded ? t.verdictSaid[graded.verdict] : ''}
+        {verdict ? t.verdictSaid[verdict] : ''}
       </p>
 
       {graded?.explanation && (
@@ -238,7 +253,7 @@ export function QuestionCard({
         </Callout>
       )}
 
-      {place && !solved && (
+      {place && !test && !solved && (
         <div className={styles.actions}>
           <Button
             variant={graded ? 'outline' : 'primary'}

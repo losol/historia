@@ -285,6 +285,7 @@ export const plugins: Plugin[] = [
     cleanupAfterTenantDelete: false,
     collections: {
       articles: {},
+      attempts: {},
       carts: {},
       cases: {},
       courses: {},
