@@ -1,6 +1,6 @@
 {
   "name": "@eventuras/payload-oidc-auth",
-  "version": "0.3.1",
+  "version": "0.3.2",
   "private": true,
   "description": "OpenID Connect login for Payload CMS, with one plugin for any number of providers",
   "type": "module",

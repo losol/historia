@@ -1,5 +1,24 @@
 # @eventuras/historia
 
+## 0.36.0
+
+### Minor Changes
+
+- 9fa642c: The footer can be shaped per website. Under Site settings → Footer an editor sets a tagline under the site name, the columns, a copyright line with `{year}`, and small links in the bottom bar. A column is links, text (such as an address or opening hours) or the publisher, in the order the editor puts them. The publisher shows only where its column is; websites that have a publisher get it as their first column, so their footer looks as before. Under Appearance the footer gets a fill: default, transparent, primary, secondary, accent or dark. The footer is built from ratio-ui's Footer parts, and the publisher's organisation number reads "Org.nr." on Norwegian pages.
+  
+  Navigation texts in the header and the footer are now per language: section titles and link texts. Existing texts are kept in the default language and shown in the others until they are translated. A link's text can be left empty; it then shows the title of what it links to, or the address. An internal link can now point to an article, a course or a product, not only a page, and footer links to nested pages go to their full path.
+  
+  Pages now know their language above the `[locale]` segment: `<html lang>`, the website's title in the browser tab, the header and the footer follow the page's language instead of the default.
+- 7c7a823: Tests in courses. A lesson can be a test: set Completion to "A test: completed when passed", a pass mark in per cent (80 by default) and, if wanted, a number of attempts. Its questions are the question blocks in the story. The reader answers them all and hands the test in; the server grades it, all or nothing per question, and passing completes the lesson and counts towards the course. Every attempt is kept in the new Test attempts collection. Until the reader has passed or has no attempts left, they see only which questions were right, never the answers; then the right answers, the feedback and the explanations are shown. Handing in needs a signed-in member. Tests are marked "Test" in the syllabus, and the course's xAPI export now holds `answered`, `passed` and `failed` statements for each attempt.
+
+### Patch Changes
+
+- a2277d0: Dependency cleanup. Historia no longer installs `aws-crt`, a 45 MB native module the S3 media storage does not use. The OIDC plugin makes session ids with Node's own `crypto.randomUUID()` instead of the `uuid` package. Updates Sentry 11.27, jose 6.3.1, fflate 0.8.4, import-in-the-middle 3.7.2, Playwright 1.66, vite 8.4.2, Biome 2.6.11, changesets 3.2 and tsx 4.23.16.
+- 27c0363: ratio-ui 2.46.0 and ratio-ui-next 1.0.3. The components take `ref` as a prop instead of through `forwardRef`, as React 19 does; nothing changes on the pages.
+- Updated dependencies [a2277d0]
+  - @eventuras/payload-oidc-auth@0.3.2
+  - @eventuras/payload-vipps-auth@0.3.7
+
 ## 0.35.0
 
 ### Minor Changes
