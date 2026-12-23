@@ -37,6 +37,7 @@ import * as migration_20261206_222258_payload_3_94 from './20261206_222258_paylo
 import * as migration_20261209_222613_course_progress from './20261209_222613_course_progress';
 import * as migration_20261211_180037_question_block from './20261211_180037_question_block';
 import * as migration_20261216_185651_footer from './20261216_185651_footer';
+import * as migration_20261223_131636_lesson_tests from './20261223_131636_lesson_tests';
 
 export const migrations = [
   {
@@ -233,5 +234,10 @@ export const migrations = [
     up: migration_20261216_185651_footer.up,
     down: migration_20261216_185651_footer.down,
     name: '20261216_185651_footer',
+  },
+  {
+    up: migration_20261223_131636_lesson_tests.up,
+    down: migration_20261223_131636_lesson_tests.down,
+    name: '20261223_131636_lesson_tests'
   },
 ];

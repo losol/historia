@@ -244,14 +244,15 @@ A lesson the reader completed in another course that
 shares it is done here too, as progress is per lesson; it comes with the course
 it was done in as its parent, and the same statement id as in that course's
 export. They are personal data, so they are read with the access of
-`enrollments` and `progress`, which keeps them to the website's admins. The course's sidebar in
+`enrollments`, `progress` and `attempts`, which keeps them to the website's admins. The course's sidebar in
 the admin links to it. It is a snapshot of the records as they are: an undone
 lesson is not there, and nothing says it was once done. Sending statements as
 things happen, with a voiding statement for an undo, waits for a record store.
 
-For tests (step 3), a stored answer should hold what an `answered` statement
-needs (`answeredStatement` is written for it): the alternatives chosen, the
-score and the maximum, success, when, the attempt and the enrolment.
+Each test handed in (step 3) is in the export too: `answered` for each of its
+questions, with the alternatives chosen and whether they were right, and
+`passed` or `failed` for the lesson, with the score out of 100, in the course it
+was taken in (`attemptStatements`).
 
 ### Later, when something needs them
 
@@ -347,11 +348,12 @@ Done for open courses:
   issued from it when it is set, not read back later as a fixed record.
 - **Deleting cleans up.** The relationships are required, so the database cannot
   keep a row whose user, course or lesson is gone: a user takes their
-  enrolments and progress with them, a course its enrolments (progress keeps the
-  lesson, without the course), and a lesson the progress on it.
+  enrolments, progress and test attempts with them, a course its enrolments
+  (progress and attempts keep the lesson, without the course), and a lesson the
+  progress and attempts on it.
 
-Not done: a page that lists a member's courses ("My courses"), and scores and
-attempts on a progress row, which come with tests in step 3. A course for
+Not done: a page that lists a member's courses ("My courses"). Scores and
+attempts came with tests in step 3, in a collection of their own. A course for
 enrolled participants keeps no progress until step 4 opens its lessons.
 
 Progress is shaped so each change can be said as an xAPI statement, and the
@@ -410,24 +412,52 @@ Done for knowledge checks:
   `Callout`. A right answer throws a few sparkles, and a wrong one shakes the
   card (ratio-ui `fx`). Under reduced motion only a ring shows, and nothing moves.
 
-Not done: tests.
+Done for tests:
 
-A test is then a lesson with a pass mark: `completion` on the lesson, `viewed`
-(default) or `passed` with a percentage. Answers are graded on the server, and
-the right alternatives are not sent to the browser before the answer.
+- **A test is a lesson with a pass mark.** `completion` on the lesson is
+  `viewed` (the default: the reader marks it) or `passed`, with a pass mark in
+  per cent (default 80) and, if wanted, a number of attempts (empty: as many as
+  needed). Its questions are the question blocks in its story; publishing a
+  test without one is refused. Migration `20261223_131636_lesson_tests`.
+- **Handed in as a whole, graded on the server** (`app/actions/tests.tsx`,
+  through `lib/courses/testAttempts.ts` and the pure `lib/courses/tests.ts`).
+  Inside a test the question blocks gather the reader's choices instead of
+  being answered one at a time, and the per-question action refuses a test's
+  questions, which would give the answers away. Each question scores as its QTI
+  item does, all or nothing, so "almost" counts as wrong, and so does a
+  question left out. The score is the share right, in whole per cent; the test
+  is passed at the pass mark or above.
+- **A signed-in member hands it in.** A visitor sees the questions and a link
+  to log in. In an editor's preview it is graded and shown, and nothing is
+  stored.
+- **Every attempt is kept** in `attempts` (user, lesson, course, score, passed,
+  the pass mark at the time, and each question's choices and verdict), not on
+  the progress row: a progress row means "completed", and a failed attempt is a
+  record too, for the reader and for xAPI. Passing completes the lesson in
+  `progress`, as marking does, and brings the reader's enrolments in line, in
+  every course that holds the lesson. A test cannot be marked completed by hand
+  from the page; an admin can still do it in `progress`. Once passed, it is not
+  handed in again.
+- **The answers come once they can no longer help:** when the reader has
+  passed, or has no attempts left. Before that, each question says only right
+  or not right ("almost" reads as not right), with the score and the attempts
+  left. Then the alternatives show what was right, with the feedback and the
+  explanation, as after a knowledge check. Checked for leaks in the page, its
+  RSC payload and the actions' responses.
+- **On the page**, the facts under the title say the pass mark and the
+  attempts, each question is numbered "Question 2 of 10", and a panel under the
+  story hands the test in, then shows the score, a stamp for passed or not, and
+  a button to take it again while attempts are left. The syllabus marks a test
+  with a "Test" tag.
+
+Not done: a time limit, questions drawn at random from a bank, and an admin
+view of a reader's attempts beyond the collection's list.
 
 This replaces the earlier plan of a `quizzes` collection as a step of its own.
 A separate collection would give authors a second editor and a second list for
 something that is, to them, "a lesson with questions". `items` stays
 polymorphic for the day something truly is another kind of document, such as a
 bank of questions drawn at random.
-
-A test needs what a knowledge check does not: the answers stored, as a score
-and attempts on the reader's progress row, and the lesson completed only when
-the score reaches the pass mark. Each question scores as its QTI item does, and
-a stored answer holds what an xAPI `answered` statement needs (see
-"Standards"). Answering a test would then ask for a
-signed-in reader, as marking a lesson does now.
 
 A course is complete when every step in its syllabus is.
 

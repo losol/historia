@@ -103,6 +103,9 @@ function SyllabusStep({
       ) : (
         <span className={styles.stepTitle}>{step.title}</span>
       )}
+      {step.completion === 'passed' ? (
+        <span className={styles.testTag}>{courseLabels(locale).test}</span>
+      ) : null}
       {href ? <StepCompletedMark resourceId={step.resourceId} /> : null}
       {step.durationMinutes ? (
         <span className={styles.duration}>{formatDuration(step.durationMinutes, locale)}</span>

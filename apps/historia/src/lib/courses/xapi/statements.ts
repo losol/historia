@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import type { QuestionBlock } from '@/payload-types';
+import type { Lesson, QuestionBlock } from '@/payload-types';
 import type { Grade } from '../questions';
 
 /**
@@ -262,6 +262,68 @@ export function answeredStatement(
     context: context(site, answer.registration, lessonActivity(site, lesson)),
     timestamp: answer.answeredAt,
   };
+}
+
+export type AttemptRow = {
+  id: string;
+  userId: string;
+  /** Per cent, 0–100. */
+  score: number;
+  passed: boolean;
+  submittedAt: string;
+  /** How each question came out, as the attempt stored it. */
+  results: readonly { question: string; chosen: readonly string[]; verdict: Grade['verdict'] }[];
+};
+
+/**
+ * A test handed in (ADR 0012, step 3): `answered` for each of its questions,
+ * and `passed` or `failed` for the lesson, with the score, in the course it
+ * was taken in as the parent. A question no longer in the lesson is left out;
+ * the score is as it was given.
+ */
+export function attemptStatements(
+  site: XapiSite,
+  course: Named | null,
+  lesson: Named & { story?: Lesson['story'] },
+  attempt: AttemptRow,
+  registration?: string | null,
+): XapiStatement[] {
+  const blocks = new Map(
+    (lesson.story ?? [])
+      .filter((block) => block.blockType === 'question' && block.id)
+      .map((block) => [block.id as string, block as QuestionBlock]),
+  );
+  const answered = attempt.results.flatMap((result) => {
+    const block = blocks.get(result.question);
+    if (!block) return [];
+    return [
+      answeredStatement(site, lesson, block, {
+        id: `${attempt.id}:${result.question}`,
+        userId: attempt.userId,
+        chosen: result.chosen,
+        grade: { verdict: result.verdict },
+        answeredAt: attempt.submittedAt,
+        registration,
+      }),
+    ];
+  });
+  const raw = Math.max(0, Math.min(100, attempt.score));
+  return [
+    ...answered,
+    {
+      id: statementId(`attempt:${attempt.id}`),
+      actor: actor(site, attempt.userId),
+      verb: attempt.passed ? VERBS.passed : VERBS.failed,
+      object: lessonActivity(site, lesson),
+      result: {
+        success: attempt.passed,
+        completion: true,
+        score: { scaled: raw / 100, raw, min: 0, max: 100 },
+      },
+      context: context(site, registration, course ? courseActivity(site, course) : undefined),
+      timestamp: attempt.submittedAt,
+    },
+  ];
 }
 
 /** Oldest first, as an LRS stores them. */

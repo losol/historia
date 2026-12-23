@@ -8,6 +8,8 @@ export type LessonSummary = {
   title: string;
   lead?: string | null;
   durationMinutes?: number | null;
+  /** `passed` for a test (ADR 0012, step 3); anything else is a lesson the reader marks. */
+  completion?: 'viewed' | 'passed' | null;
 };
 
 /** A lesson in its place in a course: its number, counted across the sections, and its section. */

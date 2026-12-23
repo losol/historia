@@ -15,6 +15,7 @@ import { slugField } from '@/fields/slug';
 import { storyField } from '@/fields/story';
 import { title } from '@/fields/title';
 import { deleteProgressOfLesson } from '@/hooks/deleteLearningRecords';
+import type { Lesson } from '@/payload-types';
 import { lessonPreviewUrl } from './previewUrl';
 import { qtiExport } from './qtiExport';
 
@@ -84,6 +85,54 @@ export const Lessons: CollectionConfig = {
         position: 'sidebar',
         step: 1,
         description: 'About how long the lesson takes, in minutes.',
+      },
+    },
+    {
+      // ADR 0012, step 3: a test is a lesson with a pass mark.
+      name: 'completion',
+      type: 'select',
+      required: true,
+      defaultValue: 'viewed',
+      // On publishing; a draft may be a test before its questions are written.
+      validate: (value: unknown, { data }: { data: Partial<Lesson> }) =>
+        value !== 'passed' || data?.story?.some((block) => block.blockType === 'question')
+          ? true
+          : 'A test needs at least one question block in the story.',
+      options: [
+        { label: 'The reader marks it completed', value: 'viewed' },
+        { label: 'A test: completed when passed', value: 'passed' },
+      ],
+      admin: {
+        position: 'sidebar',
+        description:
+          'A test is graded as a whole when the reader hands it in. Its questions are the question blocks in the story.',
+      },
+    },
+    {
+      name: 'passMark',
+      label: 'Pass mark (%)',
+      type: 'number',
+      min: 1,
+      max: 100,
+      defaultValue: 80,
+      admin: {
+        position: 'sidebar',
+        step: 1,
+        condition: (data) => data?.completion === 'passed',
+        description: 'The share of questions that must be answered right to pass.',
+      },
+    },
+    {
+      name: 'maxAttempts',
+      label: 'Attempts',
+      type: 'number',
+      min: 1,
+      admin: {
+        position: 'sidebar',
+        step: 1,
+        condition: (data) => data?.completion === 'passed',
+        description:
+          'How many times a reader may hand it in. Empty: as many as they need. The right answers are shown once they pass or have no attempts left.',
       },
     },
     {

@@ -1,12 +1,13 @@
 import type { Endpoint, PayloadRequest } from 'payload';
 import { syllabusLessonIds } from '@/lib/courses/syllabus';
 import {
+  attemptStatements,
   byTimestamp,
   enrollmentStatements,
   lessonCompletedStatement,
   type XapiStatement,
 } from '@/lib/courses/xapi/statements';
-import type { Course, Enrollment, Lesson, Progress } from '@/payload-types';
+import type { Attempt, Course, Enrollment, Lesson, Progress } from '@/payload-types';
 import { requestLocale } from '@/utilities/requestLocale';
 import { siteOrigin } from '@/utilities/siteOrigin';
 
@@ -16,9 +17,11 @@ import { siteOrigin } from '@/utilities/siteOrigin';
  * the course, and which of its lessons each of them has completed. A lesson
  * done in another course that shares it is done here too (progress is per
  * lesson), so it is included, with the course it was done in as its parent and
- * the same statement id as in that course's export. They are personal data, so
- * they are read with the access of `enrollments` and `progress`, which keeps
- * both to the website's admins; anyone else is refused. The reader is named by
+ * the same statement id as in that course's export. So is each test handed
+ * in: `answered` for its questions, and `passed` or `failed`. They are
+ * personal data, so they are read with the access of `enrollments`,
+ * `progress` and `attempts`, which keeps them to the website's admins; anyone
+ * else is refused. The reader is named by
  * user id, never by e-mail address or name.
  *
  * It is a snapshot of the records as they are now, in xAPI's shape: an undone
@@ -64,6 +67,7 @@ async function handler(req: PayloadRequest): Promise<Response> {
 
   let enrollments: Enrollment[];
   let progress: Progress[] = [];
+  let attempts: Attempt[] = [];
   try {
     enrollments = (
       await req.payload.find({
@@ -89,6 +93,17 @@ async function handler(req: PayloadRequest): Promise<Response> {
           ...asUser,
         })
       ).docs as Progress[];
+      attempts = (
+        await req.payload.find({
+          collection: 'attempts',
+          where: { and: [{ lesson: { in: lessons } }, { user: { in: users } }] },
+          depth: 1,
+          locale,
+          fallbackLocale: false,
+          pagination: false,
+          ...asUser,
+        })
+      ).docs;
     }
   } catch (error) {
     // Only the website's admins read learning records.
@@ -134,6 +149,28 @@ async function handler(req: PayloadRequest): Promise<Response> {
           here ? registrationOf.get(userId) : null,
         ),
       ];
+    }),
+    ...attempts.flatMap((row) => {
+      const userId = idOf(row.user);
+      const lesson = row.lesson && typeof row.lesson === 'object' ? row.lesson : null;
+      if (!userId || !lesson) return [];
+      const where = row.course && typeof row.course === 'object' ? row.course : null;
+      const here = idOf(row.course) === course.id;
+      const stored = (row.answers as { results?: unknown } | null)?.results;
+      return attemptStatements(
+        site,
+        where ? { resourceId: where.resourceId, title: where.title } : null,
+        lesson,
+        {
+          id: row.id,
+          userId,
+          score: row.score,
+          passed: Boolean(row.passed),
+          submittedAt: row.submittedAt,
+          results: Array.isArray(stored) ? stored : [],
+        },
+        here ? registrationOf.get(userId) : null,
+      );
     }),
   ].sort(byTimestamp);
 

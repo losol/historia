@@ -91,6 +91,7 @@ export const courseOutline = cache(
         slug: true,
         resourceId: true,
         durationMinutes: true,
+        completion: true,
       },
       where: {
         and: [{ id: { in: ids } }, siteWhere(payload, 'lessons', websiteId, { draft })],

@@ -14,6 +14,7 @@ import { isSystemAdminAccess } from '@/access/isSystemAdmin';
 import { defaultLexical } from '@/fields/defaultLexical';
 import { sentryRuntimeConfig } from '@/lib/observability/sentryOptions';
 import { Articles } from './collections/Articles';
+import { Attempts } from './collections/Attempts';
 import { BusinessEvents } from './collections/BusinessEvents';
 import { Carts } from './collections/Carts';
 import { Cases } from './collections/Cases';
@@ -218,6 +219,7 @@ export default buildConfig({
     Places,
     Products,
     Progress,
+    Attempts,
     Quotes,
     Shipments,
     Sources,

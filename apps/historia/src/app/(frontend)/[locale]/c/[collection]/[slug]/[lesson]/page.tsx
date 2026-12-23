@@ -11,11 +11,13 @@ import { notFound, permanentRedirect } from 'next/navigation';
 import { RenderBlocks } from '@/blocks/RenderBlocks';
 import { CourseProgressProvider, LessonCompletion, LessonPager } from '@/components/Course';
 import { LessonProvider } from '@/components/Course/LessonContext';
+import { TestPanel, TestProvider } from '@/components/Course/Test';
 import { LivePreviewListener } from '@/components/LivePreviewListener';
 import RichText from '@/components/RichText';
 import { courseLabels, formatDuration } from '@/lib/courses/labels';
 import { courseOutline, findCourse, findLesson, lessonsOpen } from '@/lib/courses/queries';
 import { stepWithNeighbours } from '@/lib/courses/syllabus';
+import { isTest, passMarkOf, testQuestions } from '@/lib/courses/tests';
 import { getCourseUrl, getLessonUrl } from '@/lib/courses/urls';
 import { generateMeta } from '@/lib/seo';
 import { getCurrentWebsite } from '@/lib/website';
@@ -87,6 +89,17 @@ export default async function LessonPage({ params: paramsPromise }: Readonly<Arg
   const eyebrow = [t.lesson(current.number, total), current.sectionTitle]
     .filter(Boolean)
     .join(' · ');
+  // A test: its questions are handed in together, and passing completes it.
+  const questionIds = isTest(lesson)
+    ? testQuestions(lesson).map((question) => question.id as string)
+    : [];
+  const test = questionIds.length > 0;
+  const facts = [
+    test ? t.testFacts(passMarkOf(lesson), lesson.maxAttempts ?? null) : null,
+    lesson.durationMinutes ? formatDuration(lesson.durationMinutes, locale) : null,
+  ]
+    .filter(Boolean)
+    .join(' · ');
 
   return (
     <Container>
@@ -128,24 +141,40 @@ export default async function LessonPage({ params: paramsPromise }: Readonly<Arg
               </Heading>
             </Heading.Group>
             {lesson.lead && <Lead>{lesson.lead}</Lead>}
-            {lesson.durationMinutes ? (
-              <p className="text-sm text-text-muted">
-                {formatDuration(lesson.durationMinutes, locale)}
-              </p>
-            ) : null}
+            {facts ? <p className="text-sm text-text-muted">{facts}</p> : null}
           </StoryHeader>
 
           <StoryBody>
-            {lesson.story ? (
-              <LessonProvider
+            {test ? (
+              <TestProvider
                 courseResourceId={course.resourceId}
                 lessonResourceId={current.resourceId}
                 locale={locale}
+                questionIds={questionIds}
               >
-                <RenderBlocks blocks={lesson.story} locale={locale} />
-              </LessonProvider>
-            ) : null}
-            <LessonCompletion resourceId={current.resourceId} />
+                <LessonProvider
+                  courseResourceId={course.resourceId}
+                  lessonResourceId={current.resourceId}
+                  locale={locale}
+                >
+                  <RenderBlocks blocks={lesson.story ?? []} locale={locale} />
+                </LessonProvider>
+                <TestPanel />
+              </TestProvider>
+            ) : (
+              <>
+                {lesson.story ? (
+                  <LessonProvider
+                    courseResourceId={course.resourceId}
+                    lessonResourceId={current.resourceId}
+                    locale={locale}
+                  >
+                    <RenderBlocks blocks={lesson.story} locale={locale} />
+                  </LessonProvider>
+                ) : null}
+                <LessonCompletion resourceId={current.resourceId} />
+              </>
+            )}
             <LessonPager course={course} previous={previous} next={next} locale={locale} />
           </StoryBody>
         </Story>
