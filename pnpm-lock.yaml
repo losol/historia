@@ -67,11 +67,11 @@ importers:
         specifier: workspace:*
         version: link:../../packages/payload-vipps-auth
       '@eventuras/ratio-ui':
-        specifier: ^2.45.0
-        version: 2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+        specifier: ^2.46.0
+        version: 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       '@eventuras/ratio-ui-next':
-        specifier: ^1.0.2
-        version: 1.0.2(@eventuras/ratio-ui@2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.1(@opentelemetry/api@1.10.0)(@types/node@24.13.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
+        specifier: ^1.0.3
+        version: 1.0.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.1(@opentelemetry/api@1.10.0)(@types/node@24.13.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))
       '@eventuras/vipps':
         specifier: workspace:*
         version: link:../../packages/vipps
@@ -1148,19 +1148,19 @@ packages:
       '@opentelemetry/sdk-logs':
         optional: true
 
-  '@eventuras/ratio-ui-core@0.11.0':
-    resolution: {integrity: sha512-yyWJwHmyos8p4rtQ5qweqdhC+HEnqwH0MQ6J0Bc7Ihfgjp6TX1vu584DD+mMXUDkxA/X5G9/JRfi5Liw4F3HSw==}
+  '@eventuras/ratio-ui-core@0.12.0':
+    resolution: {integrity: sha512-kcYI0xt0Fc21ptTjzWxJ5uMwhSqcDntP1QRDEXZW/yr8ETJKCkYmz3ISKCTzrWF4oD+/8lvuzQ9aeMsdPSc4cQ==}
     engines: {node: '>=22'}
 
-  '@eventuras/ratio-ui-next@1.0.2':
-    resolution: {integrity: sha512-r68Dm6jEScTKk0oTIGhtJuHszXN5UEePxHrkaCK31PMOFrDdTlKgMscAABkdT5lPlzQ45F7IQHvzwRoA8RO1dw==}
+  '@eventuras/ratio-ui-next@1.0.3':
+    resolution: {integrity: sha512-QOo6qoawxSk6E+FVseZ/n/A6l4fMJkeLfMEe3Tasjehq3QJrdXaGzDh5fAjgEIsOr7PYpF5fKWqDtHj9EA5+Mg==}
     engines: {node: '>=22'}
     peerDependencies:
       '@eventuras/ratio-ui': ^2.8.0
       next: ^16.0.0
 
-  '@eventuras/ratio-ui@2.45.0':
-    resolution: {integrity: sha512-qT6wKBSyVS/Q2eOWJ2hdZ2xvBxd5hnFN3oJWVJtD3DvewAYp9UmK6qbFCzQwzJtn2ubX9XyMBrg1N/6qb4DnXg==}
+  '@eventuras/ratio-ui@2.46.0':
+    resolution: {integrity: sha512-RtySgaADBxXIsGWUEA+kzIE8d7daU+sOjUiZCSNdMxgOyldSFVufdz8g9m85r1H98KiNQTQ/FfeFqKSnb8Vqqg==}
     engines: {node: '>=22'}
     peerDependencies:
       react: ^19.0.0
@@ -6321,16 +6321,16 @@ snapshots:
       '@opentelemetry/api': 1.10.0
       '@opentelemetry/sdk-logs': 3.1.2(@opentelemetry/api@1.10.0)
 
-  '@eventuras/ratio-ui-core@0.11.0': {}
+  '@eventuras/ratio-ui-core@0.12.0': {}
 
-  '@eventuras/ratio-ui-next@1.0.2(@eventuras/ratio-ui@2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.1(@opentelemetry/api@1.10.0)(@types/node@24.13.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))':
+  '@eventuras/ratio-ui-next@1.0.3(@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(next@16.5.1(@opentelemetry/api@1.10.0)(@types/node@24.13.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4))':
     dependencies:
-      '@eventuras/ratio-ui': 2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@eventuras/ratio-ui': 2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
       next: 16.5.1(@opentelemetry/api@1.10.0)(@types/node@24.13.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(sass@1.77.4)
 
-  '@eventuras/ratio-ui@2.45.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
+  '@eventuras/ratio-ui@2.46.0(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)':
     dependencies:
-      '@eventuras/ratio-ui-core': 0.11.0
+      '@eventuras/ratio-ui-core': 0.12.0
       lucide-react: 1.85.0(@types/react@19.3.3)(react@19.3.1)
       react: 19.3.1
       react-aria-components: 1.22.1(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
