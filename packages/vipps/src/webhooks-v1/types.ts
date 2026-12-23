@@ -80,8 +80,7 @@ export interface RecurringChargeWebhookPayload extends RecurringWebhookBase {
 }
 
 export type RecurringWebhookPayload =
-  | RecurringAgreementWebhookPayload
-  | RecurringChargeWebhookPayload;
+  RecurringAgreementWebhookPayload | RecurringChargeWebhookPayload;
 
 /**
  * Payment event name (same as in PaymentEvent from epayment-v1)

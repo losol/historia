@@ -6,14 +6,7 @@ import type { HistoriaPage, HistoriaPrice, HistoriaProduct, HistoriaProductType 
 export type { RawMedia, RawSize } from './media';
 
 export type ProductSort =
-  | 'title'
-  | '-title'
-  | 'price'
-  | '-price'
-  | 'createdAt'
-  | '-createdAt'
-  | 'updatedAt'
-  | '-updatedAt';
+  'title' | '-title' | 'price' | '-price' | 'createdAt' | '-createdAt' | 'updatedAt' | '-updatedAt';
 
 export interface ListProductsOptions extends RequestOptions {
   /** Products per page, 1–100. Default: 20. */

@@ -7,7 +7,6 @@
  */
 
 import type { AuthStrategy, AuthStrategyResult } from 'payload';
-import { v4 as uuidv4 } from 'uuid';
 import { clearCookieHeader, parseCookies, pendingSessionCookie } from './cookies';
 import type { PendingSession } from './handlers/callback';
 import { createLogger } from './logger';
@@ -70,7 +69,7 @@ export function createOidcAuthStrategy(
       let sid: string | undefined;
       const authConfig = payload.collections[collection]?.config.auth;
       if (authConfig?.useSessions) {
-        sid = uuidv4();
+        sid = crypto.randomUUID();
         const now = new Date();
         const expiresAt = new Date(now.getTime() + (authConfig.tokenExpiration || 7200) * 1000);
         const existing: StoredSession[] = Array.isArray(user.sessions) ? user.sessions : [];
