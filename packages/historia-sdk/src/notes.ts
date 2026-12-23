@@ -5,12 +5,7 @@ import { type RawRichText, toPlainText, toRichText } from './richtext';
 import type { HistoriaNote, HistoriaPage, HistoriaTopic } from './types';
 
 export type NoteSort =
-  | 'publishedAt'
-  | '-publishedAt'
-  | 'title'
-  | '-title'
-  | 'updatedAt'
-  | '-updatedAt';
+  'publishedAt' | '-publishedAt' | 'title' | '-title' | 'updatedAt' | '-updatedAt';
 
 export interface ListNotesOptions extends RequestOptions {
   /** Notes per page, 1–100. Default: 20. */

@@ -16,10 +16,7 @@ export type ChargeStatus =
   | 'PROCESSING';
 export type ProcessingMode = 'MULTIPLE_ATTEMPTS' | 'SINGLE_ATTEMPT';
 export type ChargeFailureReason =
-  | 'user_action_required'
-  | 'charge_amount_too_high'
-  | 'non_technical_error'
-  | 'technical_error';
+  'user_action_required' | 'charge_amount_too_high' | 'non_technical_error' | 'technical_error';
 
 export interface AgreementInterval {
   unit: 'YEAR' | 'MONTH' | 'WEEK' | 'DAY';

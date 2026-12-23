@@ -4,13 +4,7 @@ import type { Image, Media } from '@/payload-types';
  * Size preference for image URL retrieval
  */
 export type ImageSize =
-  | 'thumbnail'
-  | 'square'
-  | 'landscape'
-  | 'socialShare'
-  | 'verticalStory'
-  | 'banner'
-  | 'original';
+  'thumbnail' | 'square' | 'landscape' | 'socialShare' | 'verticalStory' | 'banner' | 'original';
 
 /**
  * Extract the best available image URL from a Payload CMS image object.
