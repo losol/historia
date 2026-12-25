@@ -70,7 +70,7 @@
   },
   "devDependencies": {
     "@types/node": "^24.12.0",
-    "@types/react": "^19.3.3",
+    "@types/react": "^19.3.4",
     "playwright-core": "1.66.0",
     "tsx": "^4.23.16",
     "typescript": "^7.0.2",
