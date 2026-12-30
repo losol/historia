@@ -58,7 +58,7 @@
     "import-in-the-middle": "^3.7.2",
     "jose": "^6.3.1",
     "nanoid": "^6.0.2",
-    "next": "16.5.1",
+    "next": "16.5.3",
     "next-sitemap": "^4.2.3",
     "payload": "3.97.0",
     "payload-admin-bar": "^1.0.7",
